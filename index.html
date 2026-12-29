@@ -119,8 +119,9 @@ main{min-width:0;padding:25px clamp(15px,3vw,40px)}header{display:flex;justify-c
 
 
 <section id="knowledgePanel">
- <div class="knowledge-hero"><h2>✦ D&D Wissenszentrum</h2><p>Durchsuche offene D&D-5e-Inhalte: Kreaturen, Zauber, Regeln, Klassen, Talente und Ausrüstung – gesammelt an einem Ort.</p>
+ <div class="knowledge-hero"><h2>✦ D&D Wissenszentrum</h2><p>Regeln und Spielinhalte direkt hier lesen und durchsuchen – ohne PDF-Umwege.</p>
   <div class="knowledge-search"><input id="knowledgeSearch" placeholder="Suche z. B. Goblin, Feuerball, Konzentration, Rüstungsklasse …"><button class="btn primary" id="knowledgeSearchBtn">Suchen</button></div>
+  <div class="knowledge-search"><label class="knowledge-note" for="knowledgeEdition">Regelstand</label><select id="knowledgeEdition" class="btn"><option value="srd-2014">D&D 5e · 2014 (SRD 5.1)</option><option value="srd-2024">D&D 5e · 2024 (SRD 5.2)</option><option value="">Alle freigegebenen Quellen</option></select><button class="btn" id="knowledgeBrowseRules">Regelkapitel anzeigen</button></div>
   <div class="knowledge-filters" id="knowledgeFilters"><button class="active" data-kfilter="all">Alles</button><button data-kfilter="creature">Kreaturen</button><button data-kfilter="spell">Zauber</button><button data-kfilter="rule">Regeln</button><button data-kfilter="item">Gegenstände</button><button data-kfilter="class">Klassen</button><button data-kfilter="feat">Talente</button></div>
  </div>
  <div class="card"><div class="cardhead"><b>SUCHERGEBNISSE</b><span class="muted" id="knowledgeStatus">Open5e · Live-Suche</span></div><div class="panelbody"><div id="knowledgeResults" class="knowledge-results"><div class="knowledge-loading">Suche nach einem Begriff oder wähle eine Kategorie.</div></div><div id="knowledgeDetail" class="knowledge-detail"></div></div></div>
@@ -130,8 +131,7 @@ main{min-width:0;padding:25px clamp(15px,3vw,40px)}header{display:flex;justify-c
   <button data-kquick="rules"><b>☷ Regelreferenz</b>Grundregeln, Glossar und Spielabläufe suchen.</button>
   <button data-kquick="equipment"><b>⚔ Ausrüstung</b>Waffen, Rüstungen und magische Gegenstände finden.</button>
  </div>
- <div class="dm-box"><h3>Offizielle freie Regelwerke</h3><p>SRD 5.1 (Regelstand 2014) und SRD 5.2.1 (Regelstand 2024/5.5e) sind getrennte Regelstände. Wähle im Suchergebnis die passende Quelle und vermische ihre Regeln nicht.</p><div class="dm-actions"><a class="btn" href="https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1_DE.pdf" target="_blank" rel="noopener">Deutsches SRD 5.1 (PDF)</a><a class="btn" href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">SRD 5.2.1 & Lizenzinfos</a><a class="btn" href="https://open5e.com/api-docs" target="_blank" rel="noopener">Open5e Datenquellen</a></div>
- <p class="knowledge-note">Lizenzhinweis: SRD 5.1 – Dieses Werk enthält Material aus dem Systemreferenzdokument 5.1 („SRD 5.1“) von Wizards of the Coast LLC, lizenziert unter CC-BY-4.0. Open5e ist eine Community-Datenquelle; die Lizenz gilt je nach enthaltenem Datensatz. Inhalte außerhalb freier Lizenzen werden nicht kopiert.</p></div>
+ <div class="dm-box"><h3>Regelkapitel im Browser</h3><p>Wähle ein Regelkapitel aus der freigegebenen Datenbank. Der Inhalt wird direkt hier angezeigt und kann durchsucht werden.</p><div id="knowledgeRuleBooks" class="knowledge-results"><div class="knowledge-loading">Regelkapitel werden bei Bedarf geladen.</div></div><p class="knowledge-note">Die Datenbank zeigt Inhalte aus offenen und entsprechend lizenzierten Quellen. Die SRD-Regelstände 2014 und 2024 bleiben getrennt. Nicht freigegebene Volltexte kommerzieller Bücher werden nicht kopiert.</p></div>
 </section>
 
 <section id="dmCommand">
@@ -663,38 +663,55 @@ dmRenderInit();
 load();if(!map.querySelector('.mapitem'))preset('dungeon');else drawTerrain();updateCamera();window.addEventListener('resize',updateCamera);
 
 
-/* Open D&D content knowledge base (Open5e API v2) */
-let knowledgeFilter='all',knowledgeLast=[];
-const kType=x=>String(x||'').toLowerCase();
-function kMatches(x){if(knowledgeFilter==='all')return true;const t=kType(x.type||x.resource||x.category);const map={creature:['creature','monster'],spell:['spell'],rule:['rule','document'],item:['item','magicitem','weapon','armor'],class:['class'],feat:['feat']};return (map[knowledgeFilter]||[]).some(v=>t.includes(v))}
-function kEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function kSummary(x){return x.desc||x.description||x.highlighted||x.summary||x.text||''}
+/* D&D Knowledge Library – inline reading via Open5e API v2 */
+let knowledgeFilter='all',knowledgeLast=[],knowledgeEdition='srd-2014';
+const kEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kModel={all:'%',creature:'Creature',spell:'Spell',rule:'Rule',item:'Item',class:'Class',feat:'Feat'};
+function kObject(x){return x.object||x.entry||x}
+function kName(x){const o=kObject(x);return o.name||x.object_name||x.name||x.title||'D&D-Eintrag'}
+function kDesc(x){const o=kObject(x);return o.desc||o.description||o.highlighted||x.highlighted||x.desc||''}
 function kRender(items){
- const filtered=items.filter(kMatches);
- $('knowledgeResults').innerHTML=filtered.map((x,i)=>'<button class="knowledge-result" data-kresult="'+i+'"><b>'+kEsc(x.name||x.title||'Unbenannter Eintrag')+'</b><small>'+kEsc(x.type||x.resource||x.category||'D&D-Inhalt')+(x.cr?' · HG '+kEsc(x.cr):'')+(x.level!==undefined?' · Grad '+kEsc(x.level):'')+'</small><p>'+kEsc(kSummary(x)).replace(/<[^>]*>/g,' ').slice(0,190)+'</p></button>').join('')||'<div class="knowledge-loading">Keine Treffer in diesem Filter. Probiere einen anderen Begriff oder „Alles“.</div>';
- $('knowledgeResults').querySelectorAll('[data-kresult]').forEach((el)=>el.onclick=()=>kShowDetail(filtered[Number(el.dataset.kresult)]));
- $('knowledgeStatus').textContent=filtered.length+' Treffer · Open5e';
+ knowledgeLast=items;
+ $('knowledgeResults').innerHTML=items.map((x,i)=>{const o=kObject(x);return '<button class="knowledge-result" data-kresult="'+i+'"><b>'+kEsc(kName(x))+'</b><small>'+kEsc(o.type||x.object_model||x.document?.name||'D&D-Inhalt')+(o.challenge_rating?' · HG '+kEsc(o.challenge_rating):'')+(o.level!==undefined?' · Grad '+kEsc(o.level):'')+'</small><p>'+kEsc(String(kDesc(x)).replace(/<[^>]*>/g,' ').slice(0,230))+'</p></button>'}).join('')||'<div class="knowledge-loading">Keine Treffer. Suchbegriff oder Regelstand ändern.</div>';
+ $('knowledgeResults').querySelectorAll('[data-kresult]').forEach(el=>el.onclick=()=>kShowDetail(items[Number(el.dataset.kresult)]));
+ $('knowledgeStatus').textContent=items.length+' Treffer · Open5e';
 }
 function kShowDetail(x){
- const d=$('knowledgeDetail');const fields=Object.entries(x).filter(([k,v])=>v!==null&&v!==''&&!['url','document__url'].includes(k)).slice(0,22);
- d.innerHTML='<h3>'+kEsc(x.name||x.title||'Eintrag')+'</h3><p class="knowledge-note">'+kEsc(x.type||x.resource||'D&D-Inhalt')+'</p>'+fields.map(([k,v])=>'<p><b>'+kEsc(k.replaceAll('_',' '))+':</b> '+kEsc(typeof v==='object'?JSON.stringify(v):v).slice(0,1600)+'</p>').join('')+(x.url?'<p><a href="'+kEsc(x.url)+'" target="_blank" rel="noopener">Quelle öffnen</a></p>':'');
+ const o=kObject(x),d=$('knowledgeDetail');
+ const skip=new Set(['key','url','document','crossreferences','id']);
+ const fields=Object.entries(o).filter(([k,v])=>!skip.has(k)&&v!==null&&v!==''&&v!==undefined);
+ const rich=fields.map(([k,v])=>{let val;if(Array.isArray(v))val=v.map(z=>typeof z==='object'?(z.name||z.desc||JSON.stringify(z)):z).join(' · ');else if(typeof v==='object')val=JSON.stringify(v,null,2);else val=String(v);return '<div class="dm-ref"><b>'+kEsc(k.replaceAll('_',' '))+'</b><div style="white-space:pre-wrap;line-height:1.55">'+kEsc(val)+'</div></div>'}).join('');
+ const doc=x.document?.name||o.document?.name||x.document||'Open5e / freigegebene Quelle';
+ d.innerHTML='<h3>'+kEsc(kName(x))+'</h3><p class="knowledge-note">Quelle: '+kEsc(doc)+'</p><div class="knowledge-results">'+rich+'</div>';
  d.classList.add('visible');d.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 async function kSearch(q){
  q=(q||$('knowledgeSearch').value||'').trim();if(!q){$('knowledgeStatus').textContent='Suchbegriff eingeben';return}
- $('knowledgeResults').innerHTML='<div class="knowledge-loading">Durchsuche offene D&D-Daten …</div>';$('knowledgeStatus').textContent='Suche läuft …';$('knowledgeDetail').classList.remove('visible');
+ $('knowledgeResults').innerHTML='<div class="knowledge-loading">Durchsuche die D&D-Datenbank …</div>';$('knowledgeStatus').textContent='Suche läuft …';$('knowledgeDetail').classList.remove('visible');
  try{
-  const res=await fetch('https://api.open5e.com/v2/search/?query='+encodeURIComponent(q));
-  if(!res.ok)throw new Error('HTTP '+res.status);
-  const data=await res.json();knowledgeLast=Array.isArray(data)?data:(data.results||data.data||[]);
-  kRender(knowledgeLast);
- }catch(e){$('knowledgeResults').innerHTML='<div class="knowledge-loading">Die Live-Datenquelle ist gerade nicht erreichbar. Prüfe deine Verbindung oder öffne Open5e direkt: <a href="https://open5e.com" target="_blank" rel="noopener">open5e.com</a>.</div>';$('knowledgeStatus').textContent='Verbindung fehlgeschlagen'}
+  const params=new URLSearchParams({query:q,limit:'50'});
+  if(knowledgeFilter!=='all')params.set('object_model',kModel[knowledgeFilter]);
+  if(knowledgeEdition)params.set('document_pk',knowledgeEdition);
+  const res=await fetch('https://api.open5e.com/v2/search/?'+params.toString());if(!res.ok)throw new Error('HTTP '+res.status);
+  const data=await res.json();kRender(data.results||[]);
+ }catch(e){$('knowledgeResults').innerHTML='<div class="knowledge-loading">Die D&D-Datenbank ist momentan nicht erreichbar. Bitte später erneut versuchen.</div>';$('knowledgeStatus').textContent='Verbindung fehlgeschlagen'}
+}
+async function kLoadRuleBooks(){
+ const target=$('knowledgeRuleBooks');target.innerHTML='<div class="knowledge-loading">Lade freigegebene Regelkapitel …</div>';
+ try{
+  const url='https://api.open5e.com/v2/rulesets/?limit=100'+(knowledgeEdition?'&document__key='+encodeURIComponent(knowledgeEdition):'');
+  const res=await fetch(url);if(!res.ok)throw new Error('HTTP '+res.status);const data=await res.json();
+  const books=data.results||[];
+  target.innerHTML=books.map((b,i)=>'<button class="knowledge-result" data-ruleset="'+i+'"><b>'+kEsc(b.name)+'</b><small>'+kEsc(b.document?.name||'Freigegebene Quelle')+'</small><p>'+kEsc(String(b.desc||'').replace(/<[^>]*>/g,' ').slice(0,160))+'</p></button>').join('')||'<div class="knowledge-loading">Für diesen Regelstand wurden keine Kapitel gefunden.</div>';
+  target.querySelectorAll('[data-ruleset]').forEach(el=>el.onclick=()=>{const b=books[Number(el.dataset.ruleset)];const rules=b.rules||[];const detail=$('knowledgeDetail');detail.innerHTML='<h3>'+kEsc(b.name)+'</h3><p>'+kEsc(b.desc||'')+'</p>'+rules.map(rule=>'<article class="dm-ref" style="margin:8px 0"><b>'+kEsc(rule.name)+'</b><p style="white-space:pre-wrap;line-height:1.6">'+kEsc(rule.desc||'')+'</p></article>').join('');detail.classList.add('visible');detail.scrollIntoView({behavior:'smooth',block:'nearest'})});
+ }catch(e){target.innerHTML='<div class="knowledge-loading">Regelkapitel konnten nicht geladen werden. Die Suchfunktion bleibt verfügbar.</div>'}
 }
 $('knowledgeSearchBtn').onclick=()=>kSearch();
 $('knowledgeSearch').addEventListener('keydown',e=>{if(e.key==='Enter')kSearch()});
-$('knowledgeFilters').querySelectorAll('[data-kfilter]').forEach(b=>b.onclick=()=>{knowledgeFilter=b.dataset.kfilter;$('knowledgeFilters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));kRender(knowledgeLast)});
+$('knowledgeEdition').onchange=()=>{knowledgeEdition=$('knowledgeEdition').value;if($('knowledgeSearch').value.trim())kSearch();};
+$('knowledgeBrowseRules').onclick=kLoadRuleBooks;
+$('knowledgeFilters').querySelectorAll('[data-kfilter]').forEach(b=>b.onclick=()=>{knowledgeFilter=b.dataset.kfilter;$('knowledgeFilters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));if($('knowledgeSearch').value.trim())kSearch();else $('knowledgeStatus').textContent='Kategorie: '+b.textContent});
 document.querySelectorAll('[data-kquick]').forEach(b=>b.onclick=()=>{const q=({creatures:'goblin',spells:'fireball',rules:'combat',equipment:'longsword'})[b.dataset.kquick];$('knowledgeSearch').value=q;knowledgeFilter=({creatures:'creature',spells:'spell',rules:'rule',equipment:'item'})[b.dataset.kquick];$('knowledgeFilters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.kfilter===knowledgeFilter));kSearch(q)});
-
 /* Multi-die roller */
 const diceConfig=[4,6,8,10,12,20,100],diceSelection={4:0,6:0,8:0,10:0,12:0,20:0,100:0};
 const diceOverlay=$('diceOverlay'),diceStage=$('diceStage');
