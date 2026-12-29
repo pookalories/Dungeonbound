@@ -62,7 +62,7 @@ main{min-width:0;padding:25px clamp(15px,3vw,40px)}header{display:flex;justify-c
 <main><header><div><h1 id="pageTitle">Der versunkene Tempel</h1><p id="pageSub">Die Ruinen von Eldoria · Sitzung 04</p></div><div class="actions"><button class="btn" id="roll">⚄ W20 würfeln</button><button class="btn" id="save">↧ Speichern</button><button class="btn" id="exportMap">⇩ Export</button><button class="btn" id="importMap">⇧ Import</button><input id="mapFile" type="file" accept="application/json,.json" hidden><button class="btn primary" id="addToken">＋ Token</button></div></header>
 <div class="stats"><div class="card stat"><strong id="playerCount">02</strong><span>Spielercharaktere</span></div><div class="card stat"><strong id="propCount">00</strong><span>Map-Objekte</span></div><div class="card stat"><strong id="round">01</strong><span>Initiative-Runde</span></div></div>
 <div class="workspace" id="workspace"><section class="card mapcard"><div class="cardhead"><b>✦ SZENENKARTE</b><span class="pill" id="modeLabel">SPIELMODUS</span></div>
-<div class="mapbar"><button class="btn active" id="selectTool">↖ Auswählen</button><button class="btn" id="propTool">✦ Props setzen</button><button class="btn" id="wallTool">▰ Wand malen</button><select id="presetSelect" aria-label="Map-Preset"><option value="">Preset laden…</option><option value="meadow">Wiese & Felder</option><option value="mountains">Gebirge</option><option value="cave">Höhle</option><option value="forest">Wald</option><option value="dungeon">Dungeon-Ruinen</option><option value="city">Stadt & Gassen</option><option value="blank">Leere Karte</option></select><button class="btn" id="gridBtn"># Grid</button></div>
+<div class="mapbar"><button class="btn active" id="selectTool">↖ Auswählen</button><button class="btn" id="propTool">✦ Props setzen</button><button class="btn" id="wallTool">▰ Wand malen</button><select id="presetSelect" aria-label="Map-Preset"><option value="">Preset laden…</option><option value="meadow">Wiese & Felder</option><option value="mountains">Gebirge</option><option value="cave">Höhle</option><option value="forest">Wald</option><option value="dungeon">Dungeon-Ruinen</option><option value="city">Stadt & Gassen</option><option value="scene-forest">Battlemap: Waldlichtung</option><option value="scene-ruins">Battlemap: Versunkene Ruinen</option><option value="scene-village">Battlemap: Dorf am Fluss</option><option value="scene-crypt">Battlemap: Alte Krypta</option><option value="blank">Leere Karte</option></select><button class="btn" id="gridBtn"># Grid</button></div>
 <div class="map theme-dungeon" id="map"><canvas id="terrainBoard" class="terrain-board" aria-hidden="true"></canvas><div class="maptools"><button id="zoomOut" title="Herauszoomen">−</button><button id="zoomReset" title="Zoom zurücksetzen">100%</button><button id="zoomIn" title="Hereinzoomen">＋</button><button id="fog">◐ Nebel</button><button id="clearMap">⌫ Karte leeren</button><button id="deleteItem">✕ Objekt löschen</button></div></div></section>
 <div class="sidecol">
 <section class="card"><div class="cardhead"><b>DM SCREEN</b><span class="pill">NUR DM</span></div><div class="panelbody"><div class="dmgrid"><div class="dmstat"><strong id="clock">04</strong><small>Spieler online</small></div><div class="dmstat"><strong id="encounterState">Frei</strong><small>Begegnung</small></div></div><div style="display:flex;gap:6px;margin-top:9px"><button class="btn" id="startEncounter" style="flex:1">⚔ Kampf starten</button><button class="btn" id="endEncounter" style="flex:1">Beenden</button></div></div></section>
@@ -157,7 +157,50 @@ $('deleteItem').onclick=()=>{if(selected){selected.remove();items=items.filter(x
 $('clearMap').onclick=()=>{if(confirm('Alle Tokens und Props von der Karte entfernen?')){map.querySelectorAll('.mapitem').forEach(x=>x.remove());items=[];selected=null;updateCount();log('Karte geleert')}};
 $('gridBtn').onclick=()=>{grid=!grid;map.classList.toggle('grid-off',!grid);$('gridBtn').classList.toggle('active',grid);drawTerrain()};
 $('fog').onclick=()=>{map.classList.toggle('fogged');log(map.classList.contains('fogged')?'Nebel aktiviert':'Nebel entfernt')};
-function preset(id){map.querySelectorAll('.mapitem').forEach(x=>x.remove());items=[];map.className='map theme-'+(id==='blank'?'meadow':id);map.classList.toggle('grid-off',!grid);map.classList.remove('fogged');selected=null;
+
+let activeScene=null;
+function drawHandScene(g,w,h,scene){
+ g.save();g.scale(w/1100,h/760);
+ const seed=scene.split('').reduce((a,c)=>a+c.charCodeAt(0),91),rnd=n=>{let v=Math.sin(seed+n*91.73)*43758.5453;return v-Math.floor(v)};
+ const brush=(x,y,rx,ry,color,n=18)=>{g.fillStyle=color;for(let i=0;i<n;i++){const a=rnd(i+x*.01)*Math.PI*2,r=.25+rnd(i+y*.03)*.8;g.globalAlpha=.12+rnd(i+7)*.2;g.beginPath();g.ellipse(x+Math.cos(a)*rx*r,y+Math.sin(a)*ry*r,2+rnd(i+11)*8,1+rnd(i+19)*4,a,0,Math.PI*2);g.fill()}g.globalAlpha=1};
+ const blob=(pts,fill,stroke='#463f32',line=2)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=fill;g.fill();g.strokeStyle=stroke;g.lineWidth=line;g.stroke()};
+ const path=(pts,width,color)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.lineCap='round';g.lineJoin='round';g.lineWidth=width;g.strokeStyle=color;g.stroke()};
+ const tree=(x,y,r=26)=>{g.fillStyle='#283c2b88';g.beginPath();g.ellipse(x+5,y+12,r*1.1,r*.7,.2,0,Math.PI*2);g.fill();g.fillStyle='#344b32';g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();brush(x-4,y-5,r*.7,r*.55,'#8a9a62',12);g.strokeStyle='#a6aa79';g.lineWidth=1.5;g.beginPath();g.arc(x-5,y-7,r*.72,3.5,5.7);g.stroke()};
+ const rock=(x,y,r=23)=>{blob([[x-r,y+5],[x-r*.7,y-r*.6],[x-r*.1,y-r],[x+r*.65,y-r*.55],[x+r,y+r*.25],[x+r*.25,y+r*.8],[x-r*.65,y+r*.65]],'#686d62','#42483f',3);blob([[x-r*.65,y],[x-r*.45,y-r*.5],[x-r*.05,y-r*.78],[x+r*.15,y-r*.2],[x-r*.05,y+r*.3]],'#a6a28e','#777c6d',1)};
+ const house=(x,y,scale=1,angle=0)=>{g.save();g.translate(x,y);g.rotate(angle);g.scale(scale,scale);g.fillStyle='#29251e88';g.fillRect(-42,-17,90,72);g.fillStyle='#b9a17c';g.fillRect(-43,-31,82,69);g.strokeStyle='#64513b';g.lineWidth=4;g.strokeRect(-43,-31,82,69);blob([[-52,-27],[-35,-66],[5,-81],[48,-62],[51,-26],[8,-8]],'#77483b','#392c25',5);brush(2,-49,30,13,'#c17e55',16);g.fillStyle='#35291f';g.fillRect(-9,2,18,36);g.fillStyle='#b7a16f';g.fillRect(22,-18,11,13);g.strokeStyle='#48382a';g.strokeRect(22,-18,11,13);g.restore()};
+ const ground=scene==='scene-crypt'?'#777064':scene==='scene-village'?'#82906a':scene==='scene-ruins'?'#77816a':'#71865c';
+ g.fillStyle=ground;g.fillRect(0,0,1100,760);brush(540,370,590,390,'#c1b18a',230);brush(530,380,550,360,'#344a32',180);
+ if(scene==='scene-forest'){
+  brush(540,380,430,270,'#9b986b',140);
+  for(let i=0;i<64;i++){const a=rnd(i)*Math.PI*2,rad=250+rnd(i+8)*260;tree(550+Math.cos(a)*rad,380+Math.sin(a)*rad*.68,18+rnd(i+12)*23)}
+  path([[0,620],[190,540],[330,510],[470,430],[640,440],[800,350],[1100,270]],52,'#594e3b');path([[0,620],[190,540],[330,510],[470,430],[640,440],[800,350],[1100,270]],43,'#c0a77a');brush(520,490,320,55,'#e1c99a',40);
+  for(let i=0;i<22;i++)if(rnd(i+180)>.35)rock(180+rnd(i+80)*760,180+rnd(i+120)*410,7+rnd(i+190)*12);
+  brush(520,360,140,100,'#d7c58c',35);
+ }else if(scene==='scene-ruins'){
+  for(let i=0;i<8;i++){const x=80+rnd(i)*940,y=90+rnd(i+4)*570;g.fillStyle='#526e62';g.beginPath();g.ellipse(x,y,35+rnd(i+9)*65,18+rnd(i+12)*38,rnd(i+2),0,Math.PI*2);g.fill();g.strokeStyle='#9bb2a0';g.stroke()}
+  path([[0,620],[180,560],[330,470],[520,410],[720,350],[1100,300]],34,'#5a5141');path([[0,620],[180,560],[330,470],[520,410],[720,350],[1100,300]],25,'#b29b73');
+  const wall=(x,y,rot,len)=>{g.save();g.translate(x,y);g.rotate(rot);g.fillStyle='#5d625a';g.fillRect(-len/2,-13,len,26);g.fillStyle='#aaa58f';g.fillRect(-len/2,-13,len,8);for(let j=0;j<len/24;j++){g.strokeStyle='#4b514a';g.beginPath();g.moveTo(-len/2+j*24,-12);g.lineTo(-len/2+j*24+5,13);g.stroke()}g.restore()};
+  wall(310,270,.1,240);wall(480,240,1.3,180);wall(660,310,-.1,220);wall(640,490,.9,180);wall(350,480,-.5,170);
+  for(const [x,y] of [[250,210],[720,210],[760,500],[280,520]]){rock(x,y,26);brush(x,y,35,22,'#647c4c',12)}
+  g.fillStyle='#5b655b';g.beginPath();g.ellipse(520,360,70,50,.2,0,Math.PI*2);g.fill();g.fillStyle='#829c91';g.beginPath();g.ellipse(520,360,55,34,.2,0,Math.PI*2);g.fill();
+ }else if(scene==='scene-village'){
+  g.fillStyle='#557d88';g.beginPath();g.moveTo(0,0);g.bezierCurveTo(240,110,110,280,330,390);g.bezierCurveTo(520,490,360,630,620,760);g.lineTo(0,760);g.closePath();g.fill();brush(150,360,150,300,'#b2c4b5',70);
+  path([[0,120],[210,190],[380,310],[540,430],[800,510],[1100,560]],42,'#584b38');path([[0,120],[210,190],[380,310],[540,430],[800,510],[1100,560]],32,'#c4ae80');
+  house(620,220,1.05,-.12);house(810,280,.82,.16);house(770,470,.75,-.08);house(930,440,.95,.1);house(570,550,.68,.14);
+  for(let i=0;i<10;i++){const x=650+rnd(i)*360,y=110+rnd(i+20)*500;tree(x,y,12+rnd(i+40)*12)}
+  for(let i=0;i<7;i++){const x=350+rnd(i+40)*220,y=80+rnd(i+60)*570;g.strokeStyle='#b9a777';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+65,y+20);g.stroke()}
+  g.save();g.translate(340,385);g.rotate(.65);g.fillStyle='#49372a';g.fillRect(-65,-16,130,32);g.fillStyle='#b88a5c';for(let i=0;i<9;i++)g.fillRect(-58+i*14,-13,10,26);g.strokeStyle='#e0c397';g.strokeRect(-65,-16,130,32);g.restore();
+ }else{
+  g.fillStyle='#514c43';g.fillRect(0,0,1100,760);brush(540,380,520,340,'#aaa18c',120);
+  const room=(x,y,ww,hh)=>{g.fillStyle='#332f29';g.fillRect(x-9,y-9,ww+18,hh+18);g.fillStyle='#9a927f';g.fillRect(x,y,ww,hh);g.strokeStyle='#4a443a';g.lineWidth=8;g.strokeRect(x,y,ww,hh);for(let yy=y+20;yy<y+hh-10;yy+=34)for(let xx=x+20;xx<x+ww-10;xx+=40){g.strokeStyle='#6b6558';g.lineWidth=1;g.strokeRect(xx,yy,32,25)}};
+  room(70,80,330,240);room(690,80,330,240);room(350,440,400,240);
+  g.fillStyle='#8c826d';g.fillRect(390,310,320,150);g.strokeStyle='#4a443a';g.lineWidth=8;g.strokeRect(390,310,320,150);
+  for(const [x,y] of [[120,130],[340,130],[740,130],[960,130],[400,500],[700,500]]){g.fillStyle='#51483a';g.fillRect(x,y,22,22);g.fillStyle='#c2a16a';g.beginPath();g.arc(x+11,y+11,6,0,Math.PI*2);g.fill()}
+  for(const [x,y] of [[500,365],[610,365],[180,365],[890,365]]){g.fillStyle='#4b4032';g.beginPath();g.arc(x,y,22,0,Math.PI*2);g.fill();g.fillStyle='#b69a68';g.beginPath();g.arc(x,y,15,0,Math.PI*2);g.fill()}
+ }
+ const v=g.createRadialGradient(550,380,230,550,380,720);v.addColorStop(0,'#00000000');v.addColorStop(1,'#211b1680');g.fillStyle=v;g.fillRect(0,0,1100,760);g.restore();
+}
+function preset(id){activeScene=id.startsWith('scene-')?id:null;map.querySelectorAll('.mapitem').forEach(x=>x.remove());items=[];map.className='map theme-'+(id==='blank'?'meadow':id);map.classList.toggle('grid-off',!grid);map.classList.remove('fogged');selected=null;
 const add=(e,n,x,y)=>addItem('prop',e,n,x,y);
 if(id==='meadow'){add('🌳','Baum',12,18);add('🌳','Baum',84,17);add('🌳','Baum',88,82);add('🪨','Felsen',22,70);add('🌾','Hohes Gras',48,28);add('🌾','Hohes Gras',64,75);add('🪵','Baumstamm',35,54)}
 if(id==='mountains'){add('⛰️','Felsgipfel',16,18);add('🪨','Felsblock',32,65);add('⛰️','Felsgipfel',57,22);add('🪨','Felsblock',78,68);add('🌲','Bergkiefer',45,47);add('🌲','Bergkiefer',88,32)}
@@ -166,7 +209,7 @@ if(id==='cave'){add('🪨','Felsblock',12,20);add('🪨','Felsblock',26,66);add(
 if(id==='city'){add('🏠','Haus',12,18);add('🏠','Haus',83,20);add('🏠','Haus',14,78);add('🏠','Haus',83,78);add('⛲','Brunnen',50,49);add('🛒','Marktstand',31,30);add('🪧','Schild',68,67);add('🛢️','Fass',27,70);add('🪑','Stuhl',71,34)}
 if(id==='dungeon'){add('🏛️','Altar',49,44);add('🕯️','Kerze',23,26);add('🕯️','Kerze',72,26);add('📦','Kiste',18,70);add('🪨','Trümmer',80,72);add('🚪','Tür',49,82)}
 if(id==='tavern'){add('🪵','Tisch',22,28);add('🪑','Stuhl',16,39);add('🪑','Stuhl',29,39);add('🪵','Tisch',66,30);add('🪑','Stuhl',60,42);add('🪑','Stuhl',73,42);add('🛢️','Fass',14,76);add('🔥','Kamin',82,75);add('🍺','Theke',45,78)}
-updateCount();drawTerrain();$('presetSelect').value=id;log('Gelände geladen: '+id);$('pageTitle').textContent=({dungeon:'Dungeon-Ruinen',city:'Stadt & Gassen',tavern:'Die letzte Laterne',forest:'Wald',cave:'Höhle',meadow:'Wiese & Felder',mountains:'Gebirge',blank:'Leeres Spielfeld'})[id];}
+updateCount();if(activeScene)paintWorld();else drawTerrain();$('presetSelect').value=id;log('Gelände geladen: '+id);$('pageTitle').textContent=({dungeon:'Dungeon-Ruinen',city:'Stadt & Gassen',tavern:'Die letzte Laterne',forest:'Wald',cave:'Höhle',meadow:'Wiese & Felder',mountains:'Gebirge',blank:'Leeres Spielfeld','scene-forest':'Waldlichtung – Battlemap','scene-ruins':'Versunkene Ruinen – Battlemap','scene-village':'Dorf am Fluss – Battlemap','scene-crypt':'Alte Krypta – Battlemap'})[id];}
 $('presetSelect').onchange=e=>{if(e.target.value)preset(e.target.value)};document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>preset(b.dataset.preset));
 $('roll').onclick=()=>{const n=1+Math.floor(Math.random()*20);log('W20 gewürfelt: '+n);showModal('Würfelwurf','<div style="font:54px Georgia;color:var(--gold);text-align:center">🎲 '+n+'</div><p style="text-align:center;color:var(--muted)">Natürliche '+n+'</p>')};
 function showModal(title,content){$('modalTitle').textContent=title;$('modalContent').innerHTML=content;$('modal').classList.remove('hidden')}$('modalClose').onclick=()=>$('modal').classList.add('hidden');$('modalOk').onclick=()=>$('modal').classList.add('hidden');
@@ -217,6 +260,8 @@ function paintWorld(){
  const c=terrainBoard,r=map.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=r.width,h=r.height;
  c.width=Math.round(w*d);c.height=Math.round(h*d);
  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+ if(activeScene){drawHandScene(g,w,h,activeScene);return;}
+
  const z=worldState.zoom,ox=worldState.x,oy=worldState.y;
  g.setTransform(d*z,0,0,d*z,-ox*d*z,-oy*d*z);
  const left=ox-100/z,top=oy-100/z,right=ox+w/z+100/z,bottom=oy+h/z+100/z;
