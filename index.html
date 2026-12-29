@@ -73,6 +73,19 @@ main{min-width:0;padding:25px clamp(15px,3vw,40px)}header{display:flex;justify-c
 .party-card{display:flex;align-items:center;gap:9px}.party-card .character-avatar{flex:none}
 .library-empty{padding:25px;text-align:center;color:var(--muted)}
 @media(max-width:650px){.library-toolbar input,.library-toolbar select{width:100%}.creature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Full DM command center */
+#dmCommand{display:none;margin-top:14px}#dmCommand.visible{display:block}
+.dm-hero{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px;background:linear-gradient(120deg,#292219,#171613);border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
+.dm-hero h2{margin:0 0 5px;font:24px Georgia;color:var(--gold)}.dm-hero p{margin:0;color:var(--muted);font-size:12px}
+.dm-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.dm-tabs button{border:1px solid var(--line);background:#191714;color:var(--text);padding:9px 13px;border-radius:8px;cursor:pointer}.dm-tabs button.active{border-color:var(--gold);color:var(--gold);background:#2b2419}
+.dm-page{display:none}.dm-page.active{display:block}.dm-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.dm-columns.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dm-box{background:#171613;border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}.dm-box h3{margin:0 0 11px;color:var(--gold);font:17px Georgia}.dm-box p,.dm-box li{font-size:12px;line-height:1.55;color:#c7c0b3}.dm-box ul{padding-left:18px;margin:6px 0}
+.dm-actions{display:flex;gap:7px;flex-wrap:wrap}.dm-actions button,.dm-box button{border:1px solid #554832;background:#292319;color:#ead9b4;border-radius:7px;padding:8px 10px;cursor:pointer}.dm-box input,.dm-box select,.dm-box textarea{width:100%;background:#100f0d;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:9px;margin:4px 0 9px}
+.dm-table{width:100%;border-collapse:collapse;font-size:12px}.dm-table th,.dm-table td{text-align:left;padding:8px;border-bottom:1px solid #373128}.dm-table th{color:var(--gold);font-weight:600}.dm-refgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.dm-ref{padding:9px;background:#211e19;border-radius:7px;font-size:12px}.dm-ref b{display:block;color:#e4c78c;margin-bottom:3px}
+.dm-initiative-row{display:grid;grid-template-columns:1fr 62px 68px 32px;gap:6px;align-items:center;margin:6px 0}.dm-initiative-row input{margin:0}.dm-initiative-row button{padding:6px}
+.dm-muted{color:var(--muted);font-size:11px}.dm-result{padding:12px;background:#282116;border:1px solid #5b492d;border-radius:8px;margin-top:8px;color:#ead6a9}
+@media(max-width:760px){.dm-columns,.dm-columns.three{grid-template-columns:1fr}.dm-hero{align-items:flex-start;flex-direction:column}.dm-refgrid{grid-template-columns:1fr}}
 </style></head>
 <body><div class="app">
 <aside><div class="brand"><div class="sigil">✦</div><div><strong>DUNGEONBOUND</strong><small>VIRTUAL TABLETOP</small></div></div>
@@ -89,6 +102,57 @@ main{min-width:0;padding:25px clamp(15px,3vw,40px)}header{display:flex;justify-c
 <section class="card"><div class="cardhead"><b>DM · GEHEIME NOTIZEN</b><span class="muted">Privat</span></div><textarea class="note" id="notes" placeholder="Geheime Hinweise, NPC-Motive, Plot-Twists …">Der Altar reagiert auf Blut. Der Kultist kennt den Namen des alten Königs …</textarea></section>
 <section class="card"><div class="cardhead"><b>WÜRFEL & PROTOKOLL</b><button class="btn" id="clearLog">Leeren</button></div><div class="panelbody log" id="log">Dungeonbound bereit. Viel Spaß beim Leiten!</div></section>
 </div></div>
+
+
+<section id="dmCommand">
+ <div class="dm-hero"><div><h2>Dungeon Master · Command Center</h2><p>Deine Spielleitung auf einen Blick – Kampf, Regeln, Zustände, Proben und Kampagnenkontrolle.</p></div><div class="dm-actions"><button id="dmQuickD20">⚄ W20</button><button id="dmQuickInit">⚔ Initiative würfeln</button><button id="dmSaveAll">Speichern</button></div></div>
+ <div class="dm-tabs" id="dmTabs"><button class="active" data-dm-tab="overview">Übersicht</button><button data-dm-tab="combat">Kampf & Initiative</button><button data-dm-tab="rules">Regelreferenz</button><button data-dm-tab="conditions">Zustände</button><button data-dm-tab="checks">Proben & Würfe</button><button data-dm-tab="campaign">Kampagne & Notizen</button></div>
+ <div class="dm-page active" data-dm-page="overview">
+  <div class="dm-columns three">
+   <div class="dm-box"><h3>⚔ Kampfstatus</h3><div id="dmOverviewState">Keine Begegnung aktiv</div><div class="dm-actions"><button id="dmStart">Kampf starten</button><button id="dmEnd">Kampf beenden</button></div></div>
+   <div class="dm-box"><h3>🎲 Schnelle Würfe</h3><div class="dm-actions"><button data-dm-roll="d4">W4</button><button data-dm-roll="d6">W6</button><button data-dm-roll="d8">W8</button><button data-dm-roll="d10">W10</button><button data-dm-roll="d12">W12</button><button data-dm-roll="d20">W20</button><button data-dm-roll="d100">W100</button></div><div id="dmDiceResult" class="dm-result">Noch kein Wurf.</div></div>
+   <div class="dm-box"><h3>📌 Spielleitungs-Check</h3><ul><li>Was ist das Ziel der Szene?</li><li>Was steht auf dem Spiel?</li><li>Welche Hinweise können die Helden entdecken?</li><li>Wie reagieren Gegner auf Rückzug oder Verhandlung?</li><li>Welche Konsequenz folgt bei Erfolg oder Scheitern?</li></ul></div>
+  </div>
+  <div class="dm-columns" style="margin-top:12px">
+   <div class="dm-box"><h3>Initiative – Schnellübersicht</h3><div id="dmOverviewInitiative" class="dm-muted">Noch keine Teilnehmer erfasst.</div></div>
+   <div class="dm-box"><h3>Regel-Merker</h3><div class="dm-refgrid"><div class="dm-ref"><b>Aktionsökonomie</b>Bewegung, Aktion, ggf. Bonusaktion, Reaktion.</div><div class="dm-ref"><b>Konzentration</b>Bei Schaden Konstitutionsrettungswurf: SG 10 oder halber Schaden, höherer Wert.</div><div class="dm-ref"><b>Todesrettung</b>W20: 10+ Erfolg, 9− Misserfolg; 3 Erfolge stabil, 3 Misserfolge Tod.</div><div class="dm-ref"><b>Überraschung</b>Überraschung wird zu Kampfbeginn anhand der Situation/Heimlichkeit bestimmt.</div></div></div>
+  </div>
+ </div>
+ <div class="dm-page" data-dm-page="combat">
+  <div class="dm-columns">
+   <div class="dm-box"><h3>Initiative verwalten</h3><p>Teilnehmer hinzufügen, Initiative eintragen und Reihenfolge sortieren. Der aktive Zug wird markiert.</p><div class="dm-actions"><button id="dmAddCombatant">＋ Teilnehmer</button><button id="dmSortInit">Nach Initiative sortieren</button><button id="dmNextTurn">Nächster Zug →</button><button id="dmRoundReset">Runde zurücksetzen</button></div><div id="dmInitList"></div></div>
+   <div class="dm-box"><h3>Rundenablauf</h3><ol><li>Initiative würfeln und Reihenfolge festlegen.</li><li>Jeder Zug: Bewegung und Aktion; Bonusaktion nur, wenn eine Fähigkeit sie erlaubt.</li><li>Reaktionen stehen bis zum Beginn des nächsten eigenen Zuges zur Verfügung.</li><li>Effekte zu Beginn/Ende des Zuges abhandeln.</li><li>Runde erhöhen, wenn alle Teilnehmer gehandelt haben.</li></ol><p class="dm-muted">Legendäre Aktionen, Lair-Aktionen und Initiative-Regeln einzelner Monster zusätzlich beachten.</p></div>
+  </div>
+  <div class="dm-columns three" style="margin-top:12px">
+   <div class="dm-box"><h3>Schaden & Heilung</h3><label>Betroffener Teilnehmer</label><select id="dmTarget"></select><label>Menge</label><input id="dmAmount" type="number" min="0" value="5"><div class="dm-actions"><button id="dmDamage">Schaden anwenden</button><button id="dmHeal">Heilen</button></div></div>
+   <div class="dm-box"><h3>Todesrettungswürfe</h3><p>Bei 0 TP und nicht stabil: am Zug W20 würfeln. Natürliche 1 zählt als zwei Misserfolge; natürliche 20 bringt 1 TP zurück. Schaden bei 0 TP kann Todesrettungswürfe scheitern lassen.</p><div class="dm-actions"><button id="dmDeathSave">Todesrettung würfeln</button><button id="dmStabilize">Stabilisieren</button></div><div id="dmDeathResult" class="dm-result">Noch kein Todesrettungswurf.</div></div>
+   <div class="dm-box"><h3>Kampfbedingungen</h3><p>Deckung: halb +2 RK/RW, drei Viertel +5 RK/RW, vollständige Deckung nicht direkt angreifbar (je nach Effekt).</p><p>Gelegenheitsangriff: wenn eine sichtbare Kreatur die Reichweite verlässt, kann eine Reaktion für einen Nahkampfangriff genutzt werden; Rückzug-Aktion verhindert ihn.</p></div>
+  </div>
+ </div>
+ <div class="dm-page" data-dm-page="rules">
+  <div class="dm-columns">
+   <div class="dm-box"><h3>Schwierigkeitsgrade für Proben</h3><table class="dm-table"><tr><th>SG</th><th>Schwierigkeit</th></tr><tr><td>5</td><td>Sehr leicht</td></tr><tr><td>10</td><td>Leicht</td></tr><tr><td>15</td><td>Mittel</td></tr><tr><td>20</td><td>Schwer</td></tr><tr><td>25</td><td>Sehr schwer</td></tr><tr><td>30</td><td>Nahezu unmöglich</td></tr></table><p>Nutze passive Werte, wenn eine Probe ohne aktive Entscheidung sinnvoll im Hintergrund abläuft. Vorteil/Nachteil: zwei W20, höheren/niedrigeren verwenden; sie heben sich gegenseitig auf.</p></div>
+   <div class="dm-box"><h3>RK & Deckung</h3><table class="dm-table"><tr><th>Situation</th><th>Regel</th></tr><tr><td>Halbe Deckung</td><td>+2 RK und Geschicklichkeitsrettungswürfe</td></tr><tr><td>Dreivierteldeckung</td><td>+5 RK und Geschicklichkeitsrettungswürfe</td></tr><tr><td>Vollständige Deckung</td><td>Nicht direkt durch Angriffe/Effekte anvisierbar, sofern diese Deckung nicht umgehen</td></tr></table><h3 style="margin-top:14px">Sicht & Dunkelheit</h3><p>Leichte Verschleierung erschwert Wahrnehmung; starke Verschleierung kann effektiv blind machen. Dunkelsicht sieht in Dunkelheit meist wie dämmriges Licht, Farben bleiben eingeschränkt.</p></div>
+   <div class="dm-box"><h3>Aktionen im Kampf</h3><ul><li>Angreifen, Zauber wirken, Sprinten, Rückzug, Ausweichen, Helfen, Verstecken, Bereithalten, Suchen, Gegenstand benutzen.</li><li>Bewegung kann vor/nach der Aktion aufgeteilt werden.</li><li>Interaktion mit einem Gegenstand ist üblicherweise einmal pro Zug möglich; weitere benötigen oft die Aktion.</li><li>Gelegenheitsangriffe verbrauchen die Reaktion.</li><li>Bonusaktionen nur, wenn Fähigkeit, Zauber oder Regel sie gewährt.</li></ul></div>
+   <div class="dm-box"><h3>Rasten & Erholung</h3><ul><li>Kurze Rast: mindestens 1 Stunde Ruhe/leichte Tätigkeit; Klassenmerkmale und Trefferwürfel können relevant sein.</li><li>Lange Rast: üblicherweise 8 Stunden, davon höchstens 2 Stunden leichte Tätigkeit; Erholung nach den Regeln der verwendeten Edition.</li><li>Unterbrechungen und gefährliche Umgebung können eine Rast verhindern.</li></ul><p class="dm-muted">Rast- und Heilungsdetails unterscheiden sich zwischen 2014er und 2024er Regeln.</p></div>
+  </div>
+ </div>
+ <div class="dm-page" data-dm-page="conditions">
+  <div class="dm-box"><h3>Zustände – Kurzreferenz</h3><div class="dm-refgrid" id="dmConditionGrid"></div><p class="dm-muted">Die genaue Wirkung einzelner Zustände und Ausnahmen bitte im Regelwerk der verwendeten Edition prüfen.</p></div>
+ </div>
+ <div class="dm-page" data-dm-page="checks">
+  <div class="dm-columns">
+   <div class="dm-box"><h3>Probe / Rettungswurf</h3><label>Art</label><select id="dmCheckType"><option>Attributsprobe</option><option>Rettungswurf</option><option>Angriffswurf</option><option>Fertigkeitsprobe</option></select><label>Modifikator</label><input id="dmModifier" type="number" value="0"><label>Schwierigkeitsgrad / RK (optional)</label><input id="dmDc" type="number" placeholder="z. B. 15"><label>Wurfmodus</label><select id="dmAdvantage"><option value="normal">Normal</option><option value="adv">Vorteil</option><option value="dis">Nachteil</option></select><button id="dmRollCheck">Wurf ausführen</button><div id="dmCheckResult" class="dm-result">Ergebnis erscheint hier.</div></div>
+   <div class="dm-box"><h3>Konzentration</h3><p>Wenn ein Zauberwirker Schaden erleidet, Konstitutionsrettungswurf gegen SG 10 oder halben erlittenen Schaden (höherer Wert). Bei mehreren Schadensquellen getrennte Würfe. Konzentration endet außerdem, wenn ein anderer Konzentrationszauber gewirkt wird oder der Zauberwirker handlungsunfähig wird (Regeltext beachten).</p><h3 style="margin-top:14px">Zauber & Komponenten</h3><p>V = verbal, S = somatisch, M = materiell. Reichweite, Ziel, Sichtlinie, Dauer, Konzentration und Komponenten prüfen. Zauberplätze werden nach den Regeln der Klasse/Edition verwaltet.</p></div>
+  </div>
+ </div>
+ <div class="dm-page" data-dm-page="campaign">
+  <div class="dm-columns">
+   <div class="dm-box"><h3>Geheime DM-Notizen</h3><p>Nur in diesem Browser gespeichert – nicht für Spieler freigegeben.</p><textarea id="dmPrivateNotes" rows="12" placeholder="NPC-Motive, Geheimnisse, Hinweise, spontane Ideen …"></textarea><button id="dmSaveNotes">Notizen speichern</button></div>
+   <div class="dm-box"><h3>Sitzungsprotokoll</h3><textarea id="dmSessionLog" rows="12" placeholder="Was ist passiert? Welche Entscheidungen wurden getroffen?"></textarea><button id="dmSaveSession">Protokoll speichern</button></div>
+  </div>
+ </div>
+</section>
 
 <section class="character-panel" id="characterPanel">
  <div class="character-layout">
@@ -262,7 +326,7 @@ $('save').onclick=save;function collectSave(){return {version:1,items:[...map.qu
 function applySave(d){if(!d||!Array.isArray(d.items))throw new Error('Invalid map');map.querySelectorAll('.mapitem').forEach(x=>x.remove());items=[];map.className='map '+(d.theme||'theme-dungeon');grid=d.grid!==false;map.classList.toggle('grid-off',!grid);d.items.forEach(o=>{const el=addItem(o.type,o.emoji,o.name,parseFloat(o.x),parseFloat(o.y));el.style.width=o.width||'';el.style.height=o.height||''});$('notes').value=d.notes||'';round=d.round||1;$('round').textContent=String(round).padStart(2,'0');drawTerrain()}
 function save(){localStorage.setItem('dungeonbound-save',JSON.stringify(collectSave()));log('Karte und DM-Notizen lokal gespeichert');}
 function load(){try{const d=JSON.parse(localStorage.getItem('dungeonbound-save'));if(!d)return;map.querySelectorAll('.mapitem').forEach(x=>x.remove());items=[];map.className='map '+d.theme;grid=d.grid!==false;map.classList.toggle('grid-off',!grid);d.items.forEach(o=>{const el=addItem(o.type,o.emoji,o.name,parseFloat(o.x),parseFloat(o.y));el.style.width=o.width||'';el.style.height=o.height||''});$('notes').value=d.notes||'';round=d.round||1;$('round').textContent=String(round).padStart(2,'0');log('Letzter lokaler Spielstand geladen')}catch(e){log('Spielstand konnte nicht geladen werden')}}
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');const v=b.dataset.view;$('pageTitle').textContent=({table:'Der versunkene Tempel',editor:'Karten-Editor',dm:'DM Screen',characters:'Charaktere',encounters:'Begegnungen',rules:'Regelwerk',creatures:'Kreaturen',items:'Gegenstände'})[v]||'Dungeonbound';$('pageSub').textContent=({table:'Die Ruinen von Eldoria · Sitzung 04',editor:'Baue deine eigenen Szenen und platziere Props',dm:'Geheime Informationen, Initiative und Spielleitung',characters:'Charaktere erstellen, verwalten und ausrüsten',encounters:'Kampfverwaltung und Initiative',rules:'Regelreferenz',creatures:'Kreaturenübersicht',items:'Ausrüstung und Schätze'})[v]||'Die Ruinen von Eldoria';$('characterPanel').classList.toggle('visible',v==='characters');$('creaturePanel').classList.toggle('visible',v==='creatures');$('encounterPanel').classList.toggle('visible',v==='encounters');$('workspace').style.display=['characters','creatures','encounters'].includes(v)?'none':'';$('editorPanel').style.display=v==='editor'?'':'none';if(v==='editor'){$('editorPanel').scrollIntoView({behavior:'smooth',block:'start'});selectTool('prop')}else if(v==='dm'){$('notes').focus()}else if(v==='characters')renderCharacterUI();else if(v==='creatures')renderCreatures();else if(v==='encounters')renderParty();else if(['rules','items'].includes(v))showModal(b.textContent.trim(),'<p>Dieser Bereich wird in einem späteren Schritt ausgebaut.</p>')});
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');const v=b.dataset.view;$('pageTitle').textContent=({table:'Der versunkene Tempel',editor:'Karten-Editor',dm:'DM Screen',characters:'Charaktere',encounters:'Begegnungen',rules:'Regelwerk',creatures:'Kreaturen',items:'Gegenstände'})[v]||'Dungeonbound';$('pageSub').textContent=({table:'Die Ruinen von Eldoria · Sitzung 04',editor:'Baue deine eigenen Szenen und platziere Props',dm:'Geheime Informationen, Initiative und Spielleitung',characters:'Charaktere erstellen, verwalten und ausrüsten',encounters:'Kampfverwaltung und Initiative',rules:'Regelreferenz',creatures:'Kreaturenübersicht',items:'Ausrüstung und Schätze'})[v]||'Die Ruinen von Eldoria';$('characterPanel').classList.toggle('visible',v==='characters');$('creaturePanel').classList.toggle('visible',v==='creatures');$('encounterPanel').classList.toggle('visible',v==='encounters');$('dmCommand').classList.toggle('visible',v==='dm');$('workspace').style.display=['characters','creatures','encounters','dm'].includes(v)?'none':'';$('editorPanel').style.display=v==='editor'?'':'none';if(v==='editor'){$('editorPanel').scrollIntoView({behavior:'smooth',block:'start'});selectTool('prop')}else if(v==='dm'){$('dmPrivateNotes').focus()}else if(v==='characters')renderCharacterUI();else if(v==='creatures')renderCreatures();else if(v==='encounters')renderParty();else if(['rules','items'].includes(v))showModal(b.textContent.trim(),'<p>Dieser Bereich wird in einem späteren Schritt ausgebaut.</p>')});
 
 /* Infinite World Engine: deterministic chunks, camera pan and zoom */
 const worldState={x:0,y:0,zoom:1,seed:734921,drag:false,lastX:0,lastY:0};
@@ -524,6 +588,47 @@ const oldRenderCharacterListOnly=renderCharacterListOnly;
 renderCharacterListOnly=function(){oldRenderCharacterListOnly();renderParty();syncInitiative()};
 $('encounterNewHero').onclick=()=>{$('newCharacter').click();document.querySelector('[data-view="characters"]').click()};
 renderCreatures();renderParty();syncInitiative();
+
+
+/* DM Command Center */
+const dmConditions=[
+['Blind','Kann nicht sehen; Angriffe gegen das Ziel haben Vorteil, eigene Angriffe Nachteil.'],['Bezaubert','Kann den Verzauberer nicht angreifen; Verzauberer hat Vorteil auf soziale Proben gegen das Ziel.'],['Festgesetzt','Bewegungsrate 0; Angriffe gegen das Ziel Vorteil, eigene Angriffe Nachteil; Geschicklichkeitsrettungen Nachteil.'],['Gelähmt','Handlungsunfähig; Stärke/Geschick-Rettungen scheitern; Nahkampftreffer aus 1,5 m sind kritisch.'],['Gepackt','Bewegungsrate 0; endet, wenn der Packende handlungsunfähig wird oder Ziel außerhalb Reichweite gerät.'],['Bewusstlos','Handlungsunfähig, lässt Gegenstände fallen; Angriffe aus 1,5 m haben Vorteil und Treffer sind kritisch.'],['Vergiftet','Nachteil auf Angriffswürfe und Attributsproben.'],['Verängstigt','Nachteil auf Proben/Angriffe, solange Quelle sichtbar; kann sich Quelle nicht freiwillig nähern.'],['Versteinert','Verwandelt in unbelebte Substanz; handlungsunfähig, resistent gegen Schaden (Details im Regeltext).'],['Verlangsamt','Bewegungsrate 0; Angriffe gegen Ziel Vorteil, eigene Angriffe Nachteil; Geschickrettungen Nachteil.'],['Versteckt','Angreifer/Beobachter können Ziel ggf. nicht sehen; Verstecken erfordert passende Umstände.'],['Erschöpft','Kumulative Erschöpfungsstufen; Auswirkungen nach der verwendeten Edition.'],['Handlungsunfähig','Keine Aktionen oder Reaktionen.'],['Liegend','Eigene Angriffe Nachteil; Nahkampfangriffe gegen Ziel Vorteil, Fernkampfangriffe Nachteil.'],['Taub','Kann nicht hören und scheitert an Fähigkeiten, die Hören voraussetzen.']];
+$('dmConditionGrid').innerHTML=dmConditions.map(c=>'<div class="dm-ref"><b>'+c[0]+'</b>'+c[1]+'</div>').join('');
+$('dmTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('dmTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-dm-page]').forEach(p=>p.classList.toggle('active',p.dataset.dmPage===b.dataset.dmTab));});
+let dmCombatants=[],dmActive=0,dmRound=1;
+function dmRenderInit(){
+ $('dmInitList').innerHTML=dmCombatants.map((c,i)=>'<div class="dm-initiative-row"><input data-dm-name="'+i+'" value="'+escChar(c.name)+'"><input data-dm-init="'+i+'" type="number" value="'+c.init+'"><input data-dm-hp="'+i+'" type="number" value="'+c.hp+'"><button data-dm-remove="'+i+'">×</button></div>').join('')||'<p class="dm-muted">Noch keine Teilnehmer. Füge Helden und Gegner hinzu.</p>';
+ $('dmInitList').querySelectorAll('[data-dm-name]').forEach(x=>x.onchange=()=>dmCombatants[+x.dataset.dmName].name=x.value);
+ $('dmInitList').querySelectorAll('[data-dm-init]').forEach(x=>x.onchange=()=>dmCombatants[+x.dataset.dmInit].init=Number(x.value));
+ $('dmInitList').querySelectorAll('[data-dm-hp]').forEach(x=>x.onchange=()=>{dmCombatants[+x.dataset.dmHp].hp=Number(x.value);dmTargets()});
+ $('dmInitList').querySelectorAll('[data-dm-remove]').forEach(x=>x.onclick=()=>{dmCombatants.splice(+x.dataset.dmRemove,1);dmActive=Math.min(dmActive,Math.max(0,dmCombatants.length-1));dmRenderInit()});
+ $('dmOverviewInitiative').innerHTML=dmCombatants.map((c,i)=>(i===dmActive?'▶ ':'')+escChar(c.name)+' · '+c.init+' Init · '+c.hp+' TP').join('<br>')||'Noch keine Teilnehmer erfasst.';
+ dmTargets();
+}
+function dmTargets(){const sel=$('dmTarget');if(!sel)return;sel.innerHTML=dmCombatants.map((c,i)=>'<option value="'+i+'">'+escChar(c.name)+' ('+c.hp+' TP)</option>').join('')}
+function dmAdd(name='Neue Kreatur',hp=10,init=0){dmCombatants.push({name,hp,init});dmRenderInit()}
+$('dmAddCombatant').onclick=()=>{showModal('Teilnehmer hinzufügen','<label class="sheet-field">Name<input id="dmNewName" value="Neue Kreatur"></label><label class="sheet-field">Trefferpunkte<input id="dmNewHp" type="number" value="10"></label><label class="sheet-field">Initiative<input id="dmNewInit" type="number" value="0"></label>');$('modalOk').onclick=()=>{const name=$('dmNewName')?.value;if(name){dmAdd(name,Number($('dmNewHp').value)||1,Number($('dmNewInit').value)||0);$('modal').classList.add('hidden')}else $('modal').classList.add('hidden')}}
+$('dmSortInit').onclick=()=>{dmCombatants.sort((a,b)=>b.init-a.init);dmActive=0;dmRenderInit();log('Initiative sortiert')};
+$('dmNextTurn').onclick=()=>{if(!dmCombatants.length)return;dmActive++;if(dmActive>=dmCombatants.length){dmActive=0;dmRound++}dmRenderInit();$('dmOverviewState').textContent='Runde '+dmRound+' · '+dmCombatants[dmActive].name;log('DM: '+dmCombatants[dmActive].name+' ist am Zug – Runde '+dmRound)};
+$('dmRoundReset').onclick=()=>{dmRound=1;dmActive=0;dmRenderInit()};
+$('dmStart').onclick=$('startEncounter').onclick=()=>{encounter=true;$('encounterState').textContent='Aktiv';$('dmOverviewState').textContent='Begegnung aktiv · Runde '+dmRound;log('Begegnung gestartet')};
+$('dmEnd').onclick=$('endEncounter').onclick=()=>{encounter=false;$('encounterState').textContent='Frei';$('dmOverviewState').textContent='Keine Begegnung aktiv';log('Begegnung beendet')};
+function dmDice(sides){return 1+Math.floor(Math.random()*sides)}
+$('dmQuickD20').onclick=()=>{$('dmDiceResult').textContent='W20: '+dmDice(20);log('DM W20: '+$('dmDiceResult').textContent)};
+$('dmQuickInit').onclick=()=>dmAdd('Initiative-Teilnehmer',10,dmDice(20));
+document.querySelectorAll('[data-dm-roll]').forEach(b=>b.onclick=()=>{$('dmDiceResult').textContent=b.dataset.dmRoll.toUpperCase()+': '+dmDice(Number(b.dataset.dmRoll.slice(1)));log('DM Würfel: '+$('dmDiceResult').textContent)});
+$('dmDamage').onclick=()=>{const c=dmCombatants[Number($('dmTarget').value)];if(!c)return;c.hp=Math.max(0,c.hp-(Number($('dmAmount').value)||0));dmRenderInit();log(c.name+' erleidet Schaden. TP: '+c.hp)};
+$('dmHeal').onclick=()=>{const c=dmCombatants[Number($('dmTarget').value)];if(!c)return;c.hp+=Number($('dmAmount').value)||0;dmRenderInit();log(c.name+' wird geheilt. TP: '+c.hp)};
+$('dmDeathSave').onclick=()=>{const n=dmDice(20);$('dmDeathResult').textContent='W20: '+n+(n===20?' – 1 TP zurück.':n===1?' – zwei Fehlschläge!':n>=10?' – Erfolg.':' – Fehlschlag.');log('Todesrettung: '+$('dmDeathResult').textContent)};
+$('dmStabilize').onclick=()=>{$('dmDeathResult').textContent='Stabilisiert (keine Todesrettungswürfe mehr, bis erneut Schaden erlitten wird).';log('Kreatur stabilisiert')};
+$('dmRollCheck').onclick=()=>{const mod=Number($('dmModifier').value)||0,dc=Number($('dmDc').value),mode=$('dmAdvantage').value;let a=dmDice(20),b=mode==='normal'?a:dmDice(20),die=mode==='adv'?Math.max(a,b):mode==='dis'?Math.min(a,b):a,total=die+mod,has=!!$('dmDc').value;$('dmCheckResult').textContent='W20 '+(mode==='normal'?a:a+' / '+b)+' + '+mod+' = '+total+(has?' · '+(total>=dc?'Erfolg':'Misserfolg')+' gegen SG/RK '+dc:'');log($('dmCheckType').value+': '+$('dmCheckResult').textContent)};
+const dmLoad=(id,key)=>{try{$(id).value=localStorage.getItem('dungeonbound-'+key)||''}catch(e){}};
+const dmStore=(id,key,msg)=>{localStorage.setItem('dungeonbound-'+key,$(id).value);log(msg)};
+dmLoad('dmPrivateNotes','private-notes');dmLoad('dmSessionLog','session-log');
+$('dmSaveNotes').onclick=()=>dmStore('dmPrivateNotes','private-notes','DM-Notizen gespeichert');
+$('dmSaveSession').onclick=()=>dmStore('dmSessionLog','session-log','Sitzungsprotokoll gespeichert');
+$('dmSaveAll').onclick=()=>{save();dmStore('dmPrivateNotes','private-notes','DM-Notizen gespeichert');dmStore('dmSessionLog','session-log','Sitzungsprotokoll gespeichert')};
+dmRenderInit();
 
 load();if(!map.querySelector('.mapitem'))preset('dungeon');else drawTerrain();updateCamera();window.addEventListener('resize',updateCamera);
 
