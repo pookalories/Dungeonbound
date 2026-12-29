@@ -230,8 +230,57 @@ function paintWorld(){
   if(weights.desert>.3&&hash(tx+2,ty+2)>.65){g.strokeStyle='#d5b77b44';g.beginPath();g.moveTo(sx+5,sy+48);g.quadraticCurveTo(sx+32,sy+35,sx+59,sy+44);g.stroke()}
   if(detail>.75){g.fillStyle='#ffffff12';g.fillRect(sx+12,sy+13,3,3);g.fillRect(sx+43,sy+42,2,2)}
  }
- const landmark=[[-1700,-1100,'🏘️','Eichenwacht'],[1350,-1650,'🏰','Königsfeste'],[2200,650,'🕳️','Kristallhöhlen'],[-900,1900,'🏚️','Verlassene Ruinen'],[400,-300,'🏘️','Hafenstadt']];
- for(const [x,y,e,n] of landmark){const sx=x-ox,sy=y-oy;if(sx>-100&&sy>-100&&sx<w+100&&sy<h+100){g.fillStyle='#28251e';g.fillRect(sx-40,sy-30,80,60);g.fillStyle='#9b7649';g.fillRect(sx-35,sy-25,70,50);g.font='25px serif';g.textAlign='center';g.fillText(e,sx,sy+7);g.font='11px system-ui';g.fillStyle='#f3dfb2';g.fillText(n,sx,sy+48)}}
+
+ function settlementBuilding(g,x,y,w,h,kind,seed){
+  const roof=['#743d32','#8c4d36','#a36a43','#665044','#8a7355'][Math.floor(hash(seed,kind.length)*5)];
+  g.fillStyle='#211d18';g.fillRect(x-3,y+h-5,w+6,8);
+  g.fillStyle='#b8a17b';g.fillRect(x,y+Math.round(h*.28),w,h*.72);
+  g.fillStyle='#d5bd8e';g.fillRect(x+3,y+Math.round(h*.32),Math.max(2,w-6),Math.max(2,h*.55));
+  g.fillStyle=roof;g.beginPath();g.moveTo(x-5,y+h*.32);g.lineTo(x+w*.5,y-7);g.lineTo(x+w+5,y+h*.32);g.closePath();g.fill();
+  g.strokeStyle='#38251d';g.lineWidth=2;g.beginPath();g.moveTo(x+w*.5,y+h*.32);g.lineTo(x+w*.5,y-7);g.stroke();
+  g.fillStyle='#38291f';g.fillRect(x+w*.42,y+h*.62,Math.max(5,w*.18),h*.38);
+  if(w>28){g.fillStyle='#9cc0bd';g.fillRect(x+6,y+h*.45,6,7);g.fillRect(x+w-12,y+h*.45,6,7);g.strokeStyle='#49372a';g.strokeRect(x+6,y+h*.45,6,7);g.strokeRect(x+w-12,y+h*.45,6,7)}
+ }
+ function drawSettlement(cx,cy,name,kind){
+  const sx=cx-ox,sy=cy-oy,scale=kind==='city'?1.25:1;
+  const radius=kind==='city'?300:190;
+  if(sx<-radius-100||sy<-radius-100||sx>w+radius+100||sy>h+radius+100)return;
+  g.save();g.translate(sx,sy);g.scale(scale,scale);
+  // Surrounding fields, paths and settlement footprint
+  g.fillStyle='#8c754b';g.beginPath();g.ellipse(0,0,kind==='city'?245:155,kind==='city'?190:125,-.12,0,Math.PI*2);g.fill();
+  g.fillStyle='#b69a69';g.beginPath();g.ellipse(0,0,kind==='city'?218:132,kind==='city'?164:102,-.12,0,Math.PI*2);g.fill();
+  // Main roads and branching lanes
+  g.strokeStyle='#d1b987';g.lineCap='round';g.lineWidth=kind==='city'?22:16;
+  g.beginPath();g.moveTo(-radius-65,8);g.lineTo(radius+65,-8);g.moveTo(0,-radius*.82);g.lineTo(5,radius*.82);g.stroke();
+  g.strokeStyle='#806747';g.lineWidth=2;g.setLineDash([5,8]);g.stroke();g.setLineDash([]);
+  // City wall with gate towers
+  if(kind==='city'){
+   g.fillStyle='#716c5c';g.fillRect(-225,-170,450,12);g.fillRect(-225,158,450,12);g.fillRect(-225,-170,12,340);g.fillRect(213,-170,12,340);
+   g.fillStyle='#aaa18a';for(const [tx,ty] of [[-225,-170],[213,-170],[-225,158],[213,158]]){g.fillRect(tx-5,ty-5,22,22);g.fillStyle='#4b453a';g.fillRect(tx+3,ty+3,6,6);g.fillStyle='#aaa18a'}
+   g.clearRect(-15,-184,30,40);g.clearRect(-15,150,30,40);
+  }
+  // Buildings in staggered blocks, leaving the central road open
+  const count=kind==='city'?34:13;
+  for(let i=0;i<count;i++){
+   const a=hash(i+cx,cy+17),b=hash(i*7+cx,cy-31);
+   let x=(a-.5)*(kind==='city'?390:250),y=(b-.5)*(kind==='city'?280:185);
+   if(Math.abs(x)<34||Math.abs(y)<28)continue;
+   const bw=kind==='city'?25+hash(i,cy)*19:26+hash(i,cy)*15,bh=kind==='city'?22+hash(i+5,cy)*17:22+hash(i+5,cy)*13;
+   settlementBuilding(g,x,y,bw,bh,kind,i+cx);
+  }
+  // Central square, well and market stalls
+  g.fillStyle='#c8ad7b';g.fillRect(-42,-32,84,64);g.strokeStyle='#786447';g.strokeRect(-42,-32,84,64);
+  g.fillStyle='#5e7770';g.beginPath();g.arc(0,0,12,0,Math.PI*2);g.fill();g.strokeStyle='#d2c49c';g.lineWidth=3;g.stroke();
+  for(let i=0;i<4;i++){const x=-30+i*20;g.fillStyle=i%2?'#9b5540':'#b18a4d';g.fillRect(x,-25,13,12);g.fillStyle='#4b3928';g.fillRect(x+5,-13,2,7)}
+  // Landmark building
+  settlementBuilding(g,-29,-94,58,50,kind,42);g.fillStyle='#e2c47d';g.fillRect(-3,-111,6,18);
+  g.restore();
+  g.font='bold 12px system-ui';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#1b1915';g.strokeText(name,sx,sy+radius*.72+22);g.fillStyle='#f3dfb2';g.fillText(name,sx,sy+radius*.72+22);
+ }
+ const settlements=[[-1700,-1100,'Eichenwacht','village'],[1350,-1650,'Königsfeste','city'],[400,-300,'Hafenstadt','city'],[-900,1900,'Moorbrück','village'],[2650,-400,'Dornheim','village'],[-2800,800,'Silberquell','village'],[3100,2100,'Graustein','city']];
+ for(const [x,y,n,k] of settlements)drawSettlement(x,y,n,k);
+ const landmarks=[[2200,650,'✧','Kristallhöhlen'],[-900,1900,'✦','Alte Ruinen']];
+ for(const [x,y,e,n] of landmarks){const sx=x-ox,sy=y-oy;if(sx>-80&&sy>-80&&sx<w+80&&sy<h+80){g.fillStyle='#28251e';g.fillRect(sx-38,sy-25,76,50);g.font='24px serif';g.textAlign='center';g.fillText(e,sx,sy+7);g.font='11px system-ui';g.fillStyle='#f3dfb2';g.fillText(n,sx,sy+43)}}
 }
 function updateCamera(){worldLayer.style.transform='translate('+(-worldState.x*worldState.zoom)+'px,'+(-worldState.y*worldState.zoom)+'px) scale('+worldState.zoom+')';paintWorld();worldHud.textContent='Weltkarte · '+Math.round(worldState.zoom*100)+'% · X '+Math.round(worldState.x)+' / Y '+Math.round(worldState.y)}
 function addItem(type,emoji,name,x,y){const el=document.createElement('div');el.className='mapitem '+(type==='token'?'token':type==='wall'?'wall':'prop');el.dataset.emoji=emoji;el.dataset.name=name;el.dataset.type=type;if(type==='wall'){}else if(type==='prop'){el.append(pixelSprite(name,emoji))}else el.textContent=emoji;el.title=name;el.style.left=(worldState.x+(x/100)*map.clientWidth/worldState.zoom)+'px';el.style.top=(worldState.y+(y/100)*map.clientHeight/worldState.zoom)+'px';worldLayer.appendChild(el);items.push(el);drag(el);updateCount();return el}
