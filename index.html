@@ -162,6 +162,10 @@ let activeScene=null;
 function drawHandScene(g,w,h,scene){
  const sceneBase=scene.replace(/-v\d+$/,'');
  g.save();g.scale(w/1100,h/760);
+ const variant=Math.max(1,Number((scene.match(/-v(\\d+)$/)||[])[1]||1));
+ const flipX=(variant%2)?-1:1,flipY=(Math.floor((variant-1)/2)%2)?-1:1;
+ const turn=((variant-1)%5-2)*.075,zoom=.91+((variant*7)%9)*.018;
+ g.translate(550,380);g.rotate(turn);g.scale(flipX*zoom,flipY*zoom);g.translate(-550,-380);
  const seed=scene.split('').reduce((a,c)=>a+c.charCodeAt(0),91),rnd=n=>{let v=Math.sin(seed+n*91.73)*43758.5453;return v-Math.floor(v)};
  const brush=(x,y,rx,ry,color,n=18)=>{g.fillStyle=color;for(let i=0;i<n;i++){const a=rnd(i+x*.01)*Math.PI*2,r=.25+rnd(i+y*.03)*.8;g.globalAlpha=.12+rnd(i+7)*.2;g.beginPath();g.ellipse(x+Math.cos(a)*rx*r,y+Math.sin(a)*ry*r,2+rnd(i+11)*8,1+rnd(i+19)*4,a,0,Math.PI*2);g.fill()}g.globalAlpha=1};
  const blob=(pts,fill,stroke='#463f32',line=2)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=fill;g.fill();g.strokeStyle=stroke;g.lineWidth=line;g.stroke()};
@@ -386,12 +390,12 @@ function paintWorld(){
   g.font='bold 12px system-ui';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#1b1915';g.strokeText(name,sx,sy+radius*.72+22);g.fillStyle='#f3dfb2';g.fillText(name,sx,sy+radius*.72+22);
  }
  const settlements=[
-[-4200,-3000,'Kronenfall','city'],[-2500,-3100,'Silberhafen','city'],[-800,-3200,'Eichenwacht','city'],[900,-3100,'Königsfeste','city'],[2700,-3200,'Sonnenwall','city'],
-[4300,-1800,'Drachenruh','city'],[2600,-1500,'Hochquell','city'],[900,-1400,'Hafenstadt','city'],[-800,-1500,'Rabenstein','city'],[-2600,-1300,'Mondbrück','city'],
-[-4300,100,'Wintermark','city'],[-2700,300,'Goldhain','city'],[-1000,200,'Moorbrück','city'],[700,100,'Dornwacht','city'],[2500,200,'Graustein','city'],
-[4200,500,'Sternfurt','city'],[3900,2200,'Silberquell','city'],[2200,2400,'Aschenfurt','city'],[500,2300,'Nebelheim','city'],[-1200,2400,'Wolfsbrück','city'],
-[-3000,2300,'Falkenwacht','city'],[-4400,3000,'Tannengrund','city'],[-2700,4200,'Flusskrone','city'],[-900,4100,'Bernstein','city'],[900,4100,'Eisenhafen','city'],
-[2600,4100,'Schildwacht','city'],[4300,4000,'Rosenfels','city'],[4800,-3300,'Sturmkliff','city'],[-4500,-1700,'Nachtquell','city'],[1500,-4700,'Himmelsruh','city']
+[-4200,-3000,'Kronenfall','city'],[-2500,-3100,'Silberhafen','city'],[-800,-3200,'Eichenwacht','town'],[900,-3100,'Königsfeste','city'],[2700,-3200,'Sonnenwall','city'],
+[4300,-1800,'Drachenruh','town'],[2600,-1500,'Hochquell','town'],[900,-1400,'Hafenstadt','city'],[-800,-1500,'Rabenstein','town'],[-2600,-1300,'Mondbrück','town'],
+[-4300,100,'Wintermark','city'],[-2700,300,'Goldhain','town'],[-1000,200,'Moorbrück','village'],[700,100,'Dornwacht','town'],[2500,200,'Graustein','city'],
+[4200,500,'Sternfurt','town'],[3900,2200,'Silberquell','town'],[2200,2400,'Aschenfurt','village'],[500,2300,'Nebelheim','town'],[-1200,2400,'Wolfsbrück','village'],
+[-3000,2300,'Falkenwacht','town'],[-4400,3000,'Tannengrund','village'],[-2700,4200,'Flusskrone','city'],[-900,4100,'Bernstein','town'],[900,4100,'Eisenhafen','city'],
+[2600,4100,'Schildwacht','town'],[4300,4000,'Rosenfels','village'],[4800,-3300,'Sturmkliff','town'],[-4500,-1700,'Nachtquell','village'],[1500,-4700,'Himmelsruh','village']
 ];
  for(const [x,y,n,k] of settlements)drawSettlement(x,y,n,k);
  // Procedural hamlets, farmsteads, roadside inns and ruins around the known settlements
