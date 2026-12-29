@@ -198,10 +198,41 @@ const worldStyle=document.createElement('style');worldStyle.textContent=`
 `;document.head.appendChild(worldStyle);
 const worldHud=document.createElement('div');worldHud.className='world-hud';map.appendChild(worldHud);
 const hash=(x,y)=>{let n=(Math.floor(x)*374761393+Math.floor(y)*668265263+worldState.seed)|0;n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295};
-const biomeAt=(x,y)=>{const a=hash(Math.floor(x/900),Math.floor(y/900));return a<.17?'water':a<.34?'forest':a<.49?'mountains':a<.62?'desert':a<.76?'meadow':a<.88?'swamp':'plains'};
-function paintWorld(){const c=terrainBoard,r=map.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=r.width,h=r.height;c.width=Math.round(w*d);c.height=Math.round(h*d);const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);const tile=64,ox=worldState.x,oy=worldState.y;const palette={water:['#254c59','#285563','#316575'],forest:['#294a30','#315637','#385f39'],mountains:['#626a66','#707a73','#59645f'],desert:['#a68a58','#b79a65','#987c50'],meadow:['#607d43','#6b8849','#57763d'],swamp:['#465b43','#506548','#3e523f'],plains:['#687c48','#71834d','#5e7543']};const left=Math.floor(ox/tile)-1,top=Math.floor(oy/tile)-1,right=left+Math.ceil(w/tile)+3,bottom=top+Math.ceil(h/tile)+3;
-for(let ty=top;ty<bottom;ty++)for(let tx=left;tx<right;tx++){const wx=tx*tile,wy=ty*tile,b=biomeAt(wx,wy),p=palette[b],sx=wx-ox,sy=wy-oy;g.fillStyle=p[Math.floor(hash(tx,ty)*p.length)];g.fillRect(sx,sy,tile+1,tile+1);const detail=hash(tx+19,ty-31);if(b==='water'){g.strokeStyle='#8ab8b055';g.lineWidth=2;g.beginPath();g.moveTo(sx+9,sy+22);g.quadraticCurveTo(sx+30,sy+15,sx+51,sy+24);g.stroke()}else if(b==='forest'&&detail>.34){g.fillStyle='#203b27';g.beginPath();g.arc(sx+32,sy+32,12+detail*8,0,7);g.fill();g.fillStyle='#4b7540';g.beginPath();g.arc(sx+26,sy+24,8,0,7);g.fill()}else if(b==='mountains'&&detail>.28){g.fillStyle='#3d4945';g.beginPath();g.moveTo(sx+8,sy+56);g.lineTo(sx+31,sy+8+detail*12);g.lineTo(sx+57,sy+56);g.fill();g.fillStyle='#c1c5b8';g.beginPath();g.moveTo(sx+25,sy+22);g.lineTo(sx+31,sy+8+detail*12);g.lineTo(sx+39,sy+25);g.fill()}else if(detail>.75){g.fillStyle='#ffffff12';g.fillRect(sx+12,sy+13,3,3);g.fillRect(sx+43,sy+42,2,2)}}
-const landmark=[[-1700,-1100,'🏘️','Eichenwacht'],[1350,-1650,'🏰','Königsfeste'],[2200,650,'🕳️','Kristallhöhlen'],[-900,1900,'🏚️','Verlassene Ruinen'],[400,-300,'🏘️','Hafenstadt']];for(const [x,y,e,n] of landmark){const sx=x-ox,sy=y-oy;if(sx>-100&&sy>-100&&sx<w+100&&sy<h+100){g.fillStyle='#28251e';g.fillRect(sx-40,sy-30,80,60);g.fillStyle='#9b7649';g.fillRect(sx-35,sy-25,70,50);g.font='25px serif';g.textAlign='center';g.fillText(e,sx,sy+7);g.font='11px system-ui';g.fillStyle='#f3dfb2';g.fillText(n,sx,sy+48)}}}
+const biomeTypes=['water','forest','mountains','desert','meadow','swamp','plains'];
+function biomeWeights(x,y){
+ const size=1150, gx=Math.floor(x/size),gy=Math.floor(y/size),weights=Object.fromEntries(biomeTypes.map(b=>[b,0]));
+ let total=0;
+ for(let yy=gy-2;yy<=gy+2;yy++)for(let xx=gx-2;xx<=gx+2;xx++){
+  const h=hash(xx+71,yy-43),h2=hash(xx-29,yy+97),cx=(xx+.18+h*.64)*size,cy=(yy+.18+h2*.64)*size;
+  const biome=biomeTypes[Math.floor(hash(xx+311,yy-207)*biomeTypes.length)];
+  const dx=x-cx,dy=y-cy,dist=Math.sqrt(dx*dx+dy*dy),t=Math.max(0,1-dist/1750),weight=t*t*(3-2*t);
+  weights[biome]+=weight;total+=weight;
+ }
+ if(total)for(const b of biomeTypes)weights[b]/=total;
+ return weights;
+}
+const biomePalette={water:['#254c59','#285563','#316575'],forest:['#294a30','#315637','#385f39'],mountains:['#626a66','#707a73','#59645f'],desert:['#a68a58','#b79a65','#987c50'],meadow:['#607d43','#6b8849','#57763d'],swamp:['#465b43','#506548','#3e523f'],plains:['#687c48','#71834d','#5e7543']};
+function mixHex(a,b,t){const aa=[parseInt(a.slice(1,3),16),parseInt(a.slice(3,5),16),parseInt(a.slice(5,7),16)],bb=[parseInt(b.slice(1,3),16),parseInt(b.slice(3,5),16),parseInt(b.slice(5,7),16)];return '#'+aa.map((v,i)=>Math.round(v+(bb[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function paintWorld(){
+ const c=terrainBoard,r=map.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=r.width,h=r.height;c.width=Math.round(w*d);c.height=Math.round(h*d);const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+ const tile=64,ox=worldState.x,oy=worldState.y,left=Math.floor(ox/tile)-1,top=Math.floor(oy/tile)-1,right=left+Math.ceil(w/tile)+3,bottom=top+Math.ceil(h/tile)+3;
+ for(let ty=top;ty<bottom;ty++)for(let tx=left;tx<right;tx++){
+  const wx=(tx+.5)*tile,wy=(ty+.5)*tile,weights=biomeWeights(wx,wy),sx=tx*tile-ox,sy=ty*tile-oy;
+  const ranked=biomeTypes.slice().sort((a,b)=>weights[b]-weights[a]),dominant=ranked[0],secondary=ranked[1],p=biomePalette[dominant],p2=biomePalette[secondary];
+  let base=p[Math.floor(hash(tx,ty)*p.length)],blend=Math.min(.48,weights[secondary]*.72);
+  base=mixHex(base,p2[Math.floor(hash(tx+19,ty-31)*p2.length)],blend);
+  g.fillStyle=base;g.fillRect(sx,sy,tile+1,tile+1);
+  const detail=hash(tx+19,ty-31),forest=weights.forest,rock=weights.mountains,water=weights.water,swamp=weights.swamp;
+  if(forest>.16&&detail<forest*.82){g.fillStyle='#203b27';g.beginPath();g.arc(sx+32,sy+32,8+detail*12,0,7);g.fill();g.fillStyle='#4b7540';g.beginPath();g.arc(sx+26,sy+24,6+detail*7,0,7);g.fill()}
+  if(rock>.19&&hash(tx-81,ty+23)<rock*.65){g.fillStyle='#3d4945';g.beginPath();g.moveTo(sx+8,sy+56);g.lineTo(sx+31,sy+8+detail*12);g.lineTo(sx+57,sy+56);g.fill();g.fillStyle='#c1c5b8';g.beginPath();g.moveTo(sx+25,sy+22);g.lineTo(sx+31,sy+8+detail*12);g.lineTo(sx+39,sy+25);g.fill()}
+  if(water>.16&&hash(tx+44,ty-61)<water*.9){g.strokeStyle='#8ab8b077';g.lineWidth=2;g.beginPath();g.moveTo(sx+9,sy+22);g.quadraticCurveTo(sx+30,sy+15,sx+51,sy+24);g.stroke()}
+  if(swamp>.2&&hash(tx-12,ty+71)<swamp*.65){g.fillStyle='#263e32aa';g.beginPath();g.ellipse(sx+40,sy+43,13,7,.2,0,Math.PI*2);g.fill();g.fillStyle='#87905a';g.fillRect(sx+18,sy+17,3,7)}
+  if(weights.desert>.3&&hash(tx+2,ty+2)>.65){g.strokeStyle='#d5b77b44';g.beginPath();g.moveTo(sx+5,sy+48);g.quadraticCurveTo(sx+32,sy+35,sx+59,sy+44);g.stroke()}
+  if(detail>.75){g.fillStyle='#ffffff12';g.fillRect(sx+12,sy+13,3,3);g.fillRect(sx+43,sy+42,2,2)}
+ }
+ const landmark=[[-1700,-1100,'🏘️','Eichenwacht'],[1350,-1650,'🏰','Königsfeste'],[2200,650,'🕳️','Kristallhöhlen'],[-900,1900,'🏚️','Verlassene Ruinen'],[400,-300,'🏘️','Hafenstadt']];
+ for(const [x,y,e,n] of landmark){const sx=x-ox,sy=y-oy;if(sx>-100&&sy>-100&&sx<w+100&&sy<h+100){g.fillStyle='#28251e';g.fillRect(sx-40,sy-30,80,60);g.fillStyle='#9b7649';g.fillRect(sx-35,sy-25,70,50);g.font='25px serif';g.textAlign='center';g.fillText(e,sx,sy+7);g.font='11px system-ui';g.fillStyle='#f3dfb2';g.fillText(n,sx,sy+48)}}
+}
 function updateCamera(){worldLayer.style.transform='translate('+(-worldState.x*worldState.zoom)+'px,'+(-worldState.y*worldState.zoom)+'px) scale('+worldState.zoom+')';paintWorld();worldHud.textContent='Weltkarte · '+Math.round(worldState.zoom*100)+'% · X '+Math.round(worldState.x)+' / Y '+Math.round(worldState.y)}
 function addItem(type,emoji,name,x,y){const el=document.createElement('div');el.className='mapitem '+(type==='token'?'token':type==='wall'?'wall':'prop');el.dataset.emoji=emoji;el.dataset.name=name;el.dataset.type=type;if(type==='wall'){}else if(type==='prop'){el.append(pixelSprite(name,emoji))}else el.textContent=emoji;el.title=name;el.style.left=(worldState.x+(x/100)*map.clientWidth/worldState.zoom)+'px';el.style.top=(worldState.y+(y/100)*map.clientHeight/worldState.zoom)+'px';worldLayer.appendChild(el);items.push(el);drag(el);updateCount();return el}
 function drag(el){let sx,sy,l,t;el.addEventListener('pointerdown',e=>{if(tool!=='select')return;e.stopPropagation();selected?.classList.remove('selected');selected=el;el.classList.add('selected');sx=e.clientX;sy=e.clientY;l=parseFloat(el.style.left);t=parseFloat(el.style.top);el.setPointerCapture(e.pointerId);el.onpointermove=ev=>{el.style.left=(l+(ev.clientX-sx)/worldState.zoom)+'px';el.style.top=(t+(ev.clientY-sy)/worldState.zoom)+'px'};el.onpointerup=()=>{el.onpointermove=null;el.onpointerup=null}})}
