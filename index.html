@@ -86,10 +86,23 @@ main{min-width:0;padding:25px clamp(15px,3vw,40px)}header{display:flex;justify-c
 .dm-initiative-row{display:grid;grid-template-columns:1fr 62px 68px 32px;gap:6px;align-items:center;margin:6px 0}.dm-initiative-row input{margin:0}.dm-initiative-row button{padding:6px}
 .dm-muted{color:var(--muted);font-size:11px}.dm-result{padding:12px;background:#282116;border:1px solid #5b492d;border-radius:8px;margin-top:8px;color:#ead6a9}
 @media(max-width:760px){.dm-columns,.dm-columns.three{grid-template-columns:1fr}.dm-hero{align-items:flex-start;flex-direction:column}.dm-refgrid{grid-template-columns:1fr}}
+
+/* D&D Knowledge Library */
+#knowledgePanel{display:none;margin-top:14px}#knowledgePanel.visible{display:block}
+.knowledge-hero{padding:18px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(120deg,#302619,#171613);margin-bottom:12px}
+.knowledge-hero h2{font:25px Georgia;color:var(--gold);margin:0 0 5px}.knowledge-hero p{margin:0;color:var(--muted);font-size:12px}
+.knowledge-search{display:flex;gap:8px;margin:14px 0}.knowledge-search input{flex:1;min-width:0;background:#11100e;border:1px solid #625137;border-radius:8px;padding:12px;color:var(--text)}
+.knowledge-filters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}.knowledge-filters button{border:1px solid var(--line);background:#201d18;border-radius:20px;padding:7px 11px;color:#d9c8a7}.knowledge-filters button.active{border-color:var(--gold);background:#3a2d1c;color:#f0d49b}
+.knowledge-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px}
+.knowledge-result{border:1px solid var(--line);border-radius:9px;background:#191714;padding:12px;text-align:left;cursor:pointer}.knowledge-result:hover{border-color:var(--gold)}
+.knowledge-result b{display:block;color:#ecd29d;font:17px Georgia}.knowledge-result small{display:block;color:var(--muted);margin:4px 0}.knowledge-result p{font-size:12px;color:#c7c0b3;margin:7px 0 0}
+.knowledge-detail{margin-top:12px;border:1px solid #665337;border-radius:10px;background:#171613;padding:15px;display:none}.knowledge-detail.visible{display:block}.knowledge-detail h3{font:22px Georgia;color:var(--gold);margin:0 0 8px}
+.knowledge-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:12px 0}.knowledge-shortcuts button{background:#211e18;border:1px solid var(--line);border-radius:8px;padding:11px;text-align:left;color:var(--text)}.knowledge-shortcuts b{display:block;color:var(--gold);margin-bottom:3px}
+.knowledge-note{font-size:11px;color:var(--muted);line-height:1.55}.knowledge-loading{padding:22px;text-align:center;color:var(--muted)}
 </style></head>
 <body><div class="app">
 <aside><div class="brand"><div class="sigil">✦</div><div><strong>DUNGEONBOUND</strong><small>VIRTUAL TABLETOP</small></div></div>
-<div class="nav"><div class="navlabel">KAMPAGNE</div><button class="active" data-view="table"><span class="ico">⌘</span>Spielbereich</button><button data-view="editor"><span class="ico">▦</span>Karten-Editor</button><button data-view="dm"><span class="ico">◈</span>DM Screen</button><button data-view="characters"><span class="ico">♙</span>Charaktere</button><button data-view="encounters"><span class="ico">⚔</span>Begegnungen</button><div class="navlabel">KOMPENDIUM</div><button data-view="rules"><span class="ico">☷</span>Regelwerk</button><button data-view="creatures"><span class="ico">♜</span>Kreaturen</button><button data-view="items"><span class="ico">✧</span>Gegenstände</button></div>
+<div class="nav"><div class="navlabel">KAMPAGNE</div><button class="active" data-view="table"><span class="ico">⌘</span>Spielbereich</button><button data-view="editor"><span class="ico">▦</span>Karten-Editor</button><button data-view="dm"><span class="ico">◈</span>DM Screen</button><button data-view="characters"><span class="ico">♙</span>Charaktere</button><button data-view="encounters"><span class="ico">⚔</span>Begegnungen</button><div class="navlabel">KOMPENDIUM</div><button data-view="rules"><span class="ico">☷</span>Wissenszentrum</button><button data-view="creatures"><span class="ico">♜</span>Kreaturen</button><button data-view="items"><span class="ico">✧</span>Gegenstände</button></div>
 <div class="campaign"><small>AKTIVE KAMPAGNE</small><b>Die Ruinen von Eldoria</b><small>Kapitel 01 · Der versunkene Tempel</small><button id="invite">＋ Spieler einladen</button></div></aside>
 <main><header><div><h1 id="pageTitle">Der versunkene Tempel</h1><p id="pageSub">Die Ruinen von Eldoria · Sitzung 04</p></div><div class="actions"><button class="btn" id="roll">⚄ W20 würfeln</button><button class="btn" id="save">↧ Speichern</button><button class="btn" id="exportMap">⇩ Export</button><button class="btn" id="importMap">⇧ Import</button><input id="mapFile" type="file" accept="application/json,.json" hidden><button class="btn primary" id="addToken">＋ Token</button></div></header>
 <div class="stats"><div class="card stat"><strong id="playerCount">02</strong><span>Spielercharaktere</span></div><div class="card stat"><strong id="propCount">00</strong><span>Map-Objekte</span></div><div class="card stat"><strong id="round">01</strong><span>Initiative-Runde</span></div></div>
@@ -103,6 +116,23 @@ main{min-width:0;padding:25px clamp(15px,3vw,40px)}header{display:flex;justify-c
 <section class="card"><div class="cardhead"><b>WÜRFEL & PROTOKOLL</b><button class="btn" id="clearLog">Leeren</button></div><div class="panelbody log" id="log">Dungeonbound bereit. Viel Spaß beim Leiten!</div></section>
 </div></div>
 
+
+
+<section id="knowledgePanel">
+ <div class="knowledge-hero"><h2>✦ D&D Wissenszentrum</h2><p>Durchsuche offene D&D-5e-Inhalte: Kreaturen, Zauber, Regeln, Klassen, Talente und Ausrüstung – gesammelt an einem Ort.</p>
+  <div class="knowledge-search"><input id="knowledgeSearch" placeholder="Suche z. B. Goblin, Feuerball, Konzentration, Rüstungsklasse …"><button class="btn primary" id="knowledgeSearchBtn">Suchen</button></div>
+  <div class="knowledge-filters" id="knowledgeFilters"><button class="active" data-kfilter="all">Alles</button><button data-kfilter="creature">Kreaturen</button><button data-kfilter="spell">Zauber</button><button data-kfilter="rule">Regeln</button><button data-kfilter="item">Gegenstände</button><button data-kfilter="class">Klassen</button><button data-kfilter="feat">Talente</button></div>
+ </div>
+ <div class="card"><div class="cardhead"><b>SUCHERGEBNISSE</b><span class="muted" id="knowledgeStatus">Open5e · Live-Suche</span></div><div class="panelbody"><div id="knowledgeResults" class="knowledge-results"><div class="knowledge-loading">Suche nach einem Begriff oder wähle eine Kategorie.</div></div><div id="knowledgeDetail" class="knowledge-detail"></div></div></div>
+ <div class="knowledge-shortcuts">
+  <button data-kquick="creatures"><b>♜ Kreaturenlexikon</b>Monster, Bestien, Untote, Drachen und mehr durchsuchen.</button>
+  <button data-kquick="spells"><b>✧ Zauberbuch</b>Zauber nach Name, Grad und Schule finden.</button>
+  <button data-kquick="rules"><b>☷ Regelreferenz</b>Grundregeln, Glossar und Spielabläufe suchen.</button>
+  <button data-kquick="equipment"><b>⚔ Ausrüstung</b>Waffen, Rüstungen und magische Gegenstände finden.</button>
+ </div>
+ <div class="dm-box"><h3>Offizielle freie Regelwerke</h3><p>SRD 5.1 (Regelstand 2014) und SRD 5.2.1 (Regelstand 2024/5.5e) sind getrennte Regelstände. Wähle im Suchergebnis die passende Quelle und vermische ihre Regeln nicht.</p><div class="dm-actions"><a class="btn" href="https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1_DE.pdf" target="_blank" rel="noopener">Deutsches SRD 5.1 (PDF)</a><a class="btn" href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">SRD 5.2.1 & Lizenzinfos</a><a class="btn" href="https://open5e.com/api-docs" target="_blank" rel="noopener">Open5e Datenquellen</a></div>
+ <p class="knowledge-note">Lizenzhinweis: SRD 5.1 – Dieses Werk enthält Material aus dem Systemreferenzdokument 5.1 („SRD 5.1“) von Wizards of the Coast LLC, lizenziert unter CC-BY-4.0. Open5e ist eine Community-Datenquelle; die Lizenz gilt je nach enthaltenem Datensatz. Inhalte außerhalb freier Lizenzen werden nicht kopiert.</p></div>
+</section>
 
 <section id="dmCommand">
  <div class="dm-hero"><div><h2>Dungeon Master · Command Center</h2><p>Deine Spielleitung auf einen Blick – Kampf, Regeln, Zustände, Proben und Kampagnenkontrolle.</p></div><div class="dm-actions"><button id="dmQuickD20">⚄ W20</button><button id="dmQuickInit">⚔ Initiative würfeln</button><button id="dmSaveAll">Speichern</button></div></div>
@@ -326,7 +356,7 @@ $('save').onclick=save;function collectSave(){return {version:1,items:[...map.qu
 function applySave(d){if(!d||!Array.isArray(d.items))throw new Error('Invalid map');map.querySelectorAll('.mapitem').forEach(x=>x.remove());items=[];map.className='map '+(d.theme||'theme-dungeon');grid=d.grid!==false;map.classList.toggle('grid-off',!grid);d.items.forEach(o=>{const el=addItem(o.type,o.emoji,o.name,parseFloat(o.x),parseFloat(o.y));el.style.width=o.width||'';el.style.height=o.height||''});$('notes').value=d.notes||'';round=d.round||1;$('round').textContent=String(round).padStart(2,'0');drawTerrain()}
 function save(){localStorage.setItem('dungeonbound-save',JSON.stringify(collectSave()));log('Karte und DM-Notizen lokal gespeichert');}
 function load(){try{const d=JSON.parse(localStorage.getItem('dungeonbound-save'));if(!d)return;map.querySelectorAll('.mapitem').forEach(x=>x.remove());items=[];map.className='map '+d.theme;grid=d.grid!==false;map.classList.toggle('grid-off',!grid);d.items.forEach(o=>{const el=addItem(o.type,o.emoji,o.name,parseFloat(o.x),parseFloat(o.y));el.style.width=o.width||'';el.style.height=o.height||''});$('notes').value=d.notes||'';round=d.round||1;$('round').textContent=String(round).padStart(2,'0');log('Letzter lokaler Spielstand geladen')}catch(e){log('Spielstand konnte nicht geladen werden')}}
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');const v=b.dataset.view;$('pageTitle').textContent=({table:'Der versunkene Tempel',editor:'Karten-Editor',dm:'DM Screen',characters:'Charaktere',encounters:'Begegnungen',rules:'Regelwerk',creatures:'Kreaturen',items:'Gegenstände'})[v]||'Dungeonbound';$('pageSub').textContent=({table:'Die Ruinen von Eldoria · Sitzung 04',editor:'Baue deine eigenen Szenen und platziere Props',dm:'Geheime Informationen, Initiative und Spielleitung',characters:'Charaktere erstellen, verwalten und ausrüsten',encounters:'Kampfverwaltung und Initiative',rules:'Regelreferenz',creatures:'Kreaturenübersicht',items:'Ausrüstung und Schätze'})[v]||'Die Ruinen von Eldoria';$('characterPanel').classList.toggle('visible',v==='characters');$('creaturePanel').classList.toggle('visible',v==='creatures');$('encounterPanel').classList.toggle('visible',v==='encounters');$('dmCommand').classList.toggle('visible',v==='dm');$('workspace').style.display=['characters','creatures','encounters','dm'].includes(v)?'none':'';$('editorPanel').style.display=v==='editor'?'':'none';if(v==='editor'){$('editorPanel').scrollIntoView({behavior:'smooth',block:'start'});selectTool('prop')}else if(v==='dm'){$('dmPrivateNotes').focus()}else if(v==='characters')renderCharacterUI();else if(v==='creatures')renderCreatures();else if(v==='encounters')renderParty();else if(['rules','items'].includes(v))showModal(b.textContent.trim(),'<p>Dieser Bereich wird in einem späteren Schritt ausgebaut.</p>')});
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');const v=b.dataset.view;$('pageTitle').textContent=({table:'Der versunkene Tempel',editor:'Karten-Editor',dm:'DM Screen',characters:'Charaktere',encounters:'Begegnungen',rules:'Regelwerk',creatures:'Kreaturen',items:'Gegenstände'})[v]||'Dungeonbound';$('pageSub').textContent=({table:'Die Ruinen von Eldoria · Sitzung 04',editor:'Baue deine eigenen Szenen und platziere Props',dm:'Geheime Informationen, Initiative und Spielleitung',characters:'Charaktere erstellen, verwalten und ausrüsten',encounters:'Kampfverwaltung und Initiative',rules:'Regelreferenz',creatures:'Kreaturenübersicht',items:'Ausrüstung und Schätze'})[v]||'Die Ruinen von Eldoria';$('characterPanel').classList.toggle('visible',v==='characters');$('creaturePanel').classList.toggle('visible',v==='creatures');$('encounterPanel').classList.toggle('visible',v==='encounters');$('dmCommand').classList.toggle('visible',v==='dm');$('knowledgePanel').classList.toggle('visible',v==='rules');$('workspace').style.display=['characters','creatures','encounters','dm','rules'].includes(v)?'none':'';$('editorPanel').style.display=v==='editor'?'':'none';if(v==='editor'){$('editorPanel').scrollIntoView({behavior:'smooth',block:'start'});selectTool('prop')}else if(v==='dm'){$('dmPrivateNotes').focus()}else if(v==='characters')renderCharacterUI();else if(v==='creatures')renderCreatures();else if(v==='encounters')renderParty();else if(v==='rules'){$('knowledgeSearch').focus()}else if(v==='items')showModal('Gegenstände','<p>Die Gegenstandsdatenbank wird über das Wissenszentrum durchsucht.</p>')});
 
 /* Infinite World Engine: deterministic chunks, camera pan and zoom */
 const worldState={x:0,y:0,zoom:1,seed:734921,drag:false,lastX:0,lastY:0};
@@ -631,6 +661,39 @@ $('dmSaveAll').onclick=()=>{save();dmStore('dmPrivateNotes','private-notes','DM-
 dmRenderInit();
 
 load();if(!map.querySelector('.mapitem'))preset('dungeon');else drawTerrain();updateCamera();window.addEventListener('resize',updateCamera);
+
+
+/* Open D&D content knowledge base (Open5e API v2) */
+let knowledgeFilter='all',knowledgeLast=[];
+const kType=x=>String(x||'').toLowerCase();
+function kMatches(x){if(knowledgeFilter==='all')return true;const t=kType(x.type||x.resource||x.category);const map={creature:['creature','monster'],spell:['spell'],rule:['rule','document'],item:['item','magicitem','weapon','armor'],class:['class'],feat:['feat']};return (map[knowledgeFilter]||[]).some(v=>t.includes(v))}
+function kEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function kSummary(x){return x.desc||x.description||x.highlighted||x.summary||x.text||''}
+function kRender(items){
+ const filtered=items.filter(kMatches);
+ $('knowledgeResults').innerHTML=filtered.map((x,i)=>'<button class="knowledge-result" data-kresult="'+i+'"><b>'+kEsc(x.name||x.title||'Unbenannter Eintrag')+'</b><small>'+kEsc(x.type||x.resource||x.category||'D&D-Inhalt')+(x.cr?' · HG '+kEsc(x.cr):'')+(x.level!==undefined?' · Grad '+kEsc(x.level):'')+'</small><p>'+kEsc(kSummary(x)).replace(/<[^>]*>/g,' ').slice(0,190)+'</p></button>').join('')||'<div class="knowledge-loading">Keine Treffer in diesem Filter. Probiere einen anderen Begriff oder „Alles“.</div>';
+ $('knowledgeResults').querySelectorAll('[data-kresult]').forEach((el)=>el.onclick=()=>kShowDetail(filtered[Number(el.dataset.kresult)]));
+ $('knowledgeStatus').textContent=filtered.length+' Treffer · Open5e';
+}
+function kShowDetail(x){
+ const d=$('knowledgeDetail');const fields=Object.entries(x).filter(([k,v])=>v!==null&&v!==''&&!['url','document__url'].includes(k)).slice(0,22);
+ d.innerHTML='<h3>'+kEsc(x.name||x.title||'Eintrag')+'</h3><p class="knowledge-note">'+kEsc(x.type||x.resource||'D&D-Inhalt')+'</p>'+fields.map(([k,v])=>'<p><b>'+kEsc(k.replaceAll('_',' '))+':</b> '+kEsc(typeof v==='object'?JSON.stringify(v):v).slice(0,1600)+'</p>').join('')+(x.url?'<p><a href="'+kEsc(x.url)+'" target="_blank" rel="noopener">Quelle öffnen</a></p>':'');
+ d.classList.add('visible');d.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+async function kSearch(q){
+ q=(q||$('knowledgeSearch').value||'').trim();if(!q){$('knowledgeStatus').textContent='Suchbegriff eingeben';return}
+ $('knowledgeResults').innerHTML='<div class="knowledge-loading">Durchsuche offene D&D-Daten …</div>';$('knowledgeStatus').textContent='Suche läuft …';$('knowledgeDetail').classList.remove('visible');
+ try{
+  const res=await fetch('https://api.open5e.com/v2/search/?query='+encodeURIComponent(q));
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  const data=await res.json();knowledgeLast=Array.isArray(data)?data:(data.results||data.data||[]);
+  kRender(knowledgeLast);
+ }catch(e){$('knowledgeResults').innerHTML='<div class="knowledge-loading">Die Live-Datenquelle ist gerade nicht erreichbar. Prüfe deine Verbindung oder öffne Open5e direkt: <a href="https://open5e.com" target="_blank" rel="noopener">open5e.com</a>.</div>';$('knowledgeStatus').textContent='Verbindung fehlgeschlagen'}
+}
+$('knowledgeSearchBtn').onclick=()=>kSearch();
+$('knowledgeSearch').addEventListener('keydown',e=>{if(e.key==='Enter')kSearch()});
+$('knowledgeFilters').querySelectorAll('[data-kfilter]').forEach(b=>b.onclick=()=>{knowledgeFilter=b.dataset.kfilter;$('knowledgeFilters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));kRender(knowledgeLast)});
+document.querySelectorAll('[data-kquick]').forEach(b=>b.onclick=()=>{const q=({creatures:'goblin',spells:'fireball',rules:'combat',equipment:'longsword'})[b.dataset.kquick];$('knowledgeSearch').value=q;knowledgeFilter=({creatures:'creature',spells:'spell',rules:'rule',equipment:'item'})[b.dataset.kquick];$('knowledgeFilters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.kfilter===knowledgeFilter));kSearch(q)});
 
 /* Multi-die roller */
 const diceConfig=[4,6,8,10,12,20,100],diceSelection={4:0,6:0,8:0,10:0,12:0,20:0,100:0};
