@@ -54,6 +54,24 @@ main{min-width:0;padding:25px clamp(15px,3vw,40px)}header{display:flex;justify-c
 .character-list{padding:10px}.character-entry{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#191714;border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:7px}.character-entry.active{border-color:var(--gold);background:#30271b}.character-avatar{width:38px;height:38px;display:grid;place-items:center;border-radius:9px;background:#3a3021;font-size:21px}.character-entry small{display:block;color:var(--muted)}
 .sheet-body{padding:14px}.sheet-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.sheet-field{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:11px}.sheet-field input,.sheet-field select,.sheet-field textarea{width:100%;min-width:0;background:#141310;border:1px solid var(--line);border-radius:7px;padding:8px;color:var(--text)}.sheet-field.wide{grid-column:span 2}.sheet-field.full{grid-column:1/-1}.ability-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:12px 0}.ability{background:#171613;border:1px solid #55462f;border-radius:9px;text-align:center;padding:9px 5px}.ability b{display:block;color:var(--gold);font:11px Georgia;letter-spacing:.08em}.ability input{width:100%;background:transparent;border:0;text-align:center;font:24px Georgia;color:var(--text);padding:4px}.ability small{color:var(--muted)}.ability em{display:block;font-style:normal;color:#e4c47f;font-size:12px}.sheet-section{font:17px Georgia;color:#e5c889;margin:17px 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}.sheet-tools{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.sheet-tools button{border:1px solid #655238;background:#292319;border-radius:7px;padding:7px 10px}.sheet-tools button:hover{border-color:var(--gold)}.sheet-empty{padding:30px;text-align:center;color:var(--muted)}.sheet-status{font-size:11px;color:var(--green);min-height:16px}
 @media(max-width:850px){.character-layout{grid-template-columns:1fr}.sheet-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.ability-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Compendium and native drag-and-drop */
+.library-panel{display:none;margin-top:14px}.library-panel.visible{display:block}
+.library-toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:12px}
+.library-toolbar input,.library-toolbar select{background:#151310;border:1px solid var(--line);border-radius:7px;padding:9px;color:var(--text);min-width:170px}
+.creature-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:9px;padding:12px}
+.creature-card,.party-card{background:#191714;border:1px solid var(--line);border-radius:10px;padding:11px;cursor:grab;user-select:none;transition:border-color .15s,transform .15s}
+.creature-card:hover,.party-card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.creature-card:active,.party-card:active{cursor:grabbing}
+.creature-card .creature-top{display:flex;align-items:center;gap:9px}.creature-art{width:42px;height:42px;display:grid;place-items:center;background:#30271e;border-radius:9px;font-size:25px}
+.creature-card small,.party-card small{display:block;color:var(--muted);margin-top:3px}
+.creature-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.creature-meta span{font-size:10px;border:1px solid #514632;border-radius:20px;padding:3px 7px;color:#d9bd7d}
+.drop-hint{border:1px dashed #8a7047;border-radius:10px;padding:12px;color:#d9bd7d;text-align:center;margin:12px}
+#map.drop-ready{outline:3px dashed var(--gold);outline-offset:-5px}
+.party-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:0 0 14px}
+.party-card{display:flex;align-items:center;gap:9px}.party-card .character-avatar{flex:none}
+.library-empty{padding:25px;text-align:center;color:var(--muted)}
+@media(max-width:650px){.library-toolbar input,.library-toolbar select{width:100%}.creature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head>
 <body><div class="app">
 <aside><div class="brand"><div class="sigil">✦</div><div><strong>DUNGEONBOUND</strong><small>VIRTUAL TABLETOP</small></div></div>
@@ -82,6 +100,18 @@ main{min-width:0;padding:25px clamp(15px,3vw,40px)}header{display:flex;justify-c
 </section>
 <div class="card" id="editorPanel" style="margin-top:14px"><div class="cardhead"><b>MAP-EDITOR · GELÄNDE & SPIELFELD</b><span class="muted">Wähle ein Objekt und klicke auf die Karte</span></div><div class="panelbody"><div class="muted" style="margin-bottom:8px">CASUAL PROPS</div><div class="toolgrid" id="props"><button data-emoji="🪑" data-name="Stuhl">🪑<span>Stuhl</span></button><button data-emoji="🪵" data-name="Tisch">🪵<span>Tisch</span></button><button data-emoji="🛢️" data-name="Fass">🛢️<span>Fass</span></button><button data-emoji="📦" data-name="Kiste">📦<span>Kiste</span></button><button data-emoji="🕯️" data-name="Kerze">🕯️<span>Kerze</span></button><button data-emoji="🔥" data-name="Feuerstelle">🔥<span>Feuer</span></button><button data-emoji="🌳" data-name="Baum">🌳<span>Baum</span></button><button data-emoji="🪨" data-name="Felsen">🪨<span>Felsen</span></button><button data-emoji="🛏️" data-name="Bett">🛏️<span>Bett</span></button><button data-emoji="🧰" data-name="Werkbank">🧰<span>Werkbank</span></button><button data-emoji="🗝️" data-name="Schlüssel">🗝️<span>Schlüssel</span></button><button data-emoji="💎" data-name="Schatz">💎<span>Schatz</span></button><button data-emoji="🏺" data-name="Vase">🏺<span>Vase</span></button><button data-emoji="🚪" data-name="Tür">🚪<span>Tür</span></button><button data-emoji="🧱" data-name="Mauerstück">🧱<span>Mauer</span></button><button data-emoji="🪦" data-name="Grabstein">🪦<span>Grab</span></button><button data-emoji="🪧" data-name="Schild">🪧<span>Schild</span></button><button data-emoji="⛲" data-name="Brunnen">⛲<span>Brunnen</span></button><button data-emoji="🏠" data-name="Haus">🏠<span>Haus</span></button><button data-emoji="🛒" data-name="Marktstand">🛒<span>Marktstand</span></button><button data-emoji="🪜" data-name="Leiter">🪜<span>Leiter</span></button><button data-emoji="🦴" data-name="Knochen">🦴<span>Knochen</span></button><button data-emoji="🍄" data-name="Pilz">🍄<span>Pilz</span></button></div>
 <div class="muted" style="margin:15px 0 8px">MAP-PRESETS</div><div class="presetgrid"><button class="preset" data-preset="meadow"><b>🌿 Wiese & Felder</b><small>Offenes Gelände, Grasflächen</small></button><button class="preset" data-preset="mountains"><b>⛰️ Gebirge</b><small>Felsrücken und Engpässe</small></button><button class="preset" data-preset="cave"><b>🕳️ Höhle</b><small>Felswände und dunkle Kammern</small></button><button class="preset" data-preset="forest"><b>🌲 Wald</b><small>Dichte Baumgruppen und Lichtung</small></button><button class="preset" data-preset="dungeon"><b>🏚️ Dungeon-Ruinen</b><small>Steinboden und Trümmer</small></button><button class="preset" data-preset="city"><b>🏘️ Stadt & Gassen</b><small>Kopfsteinpflaster, Häuser, Markt</small></button><button class="preset" data-preset="blank"><b>▦ Leeres Spielfeld</b><small>Starte von Grund auf</small></button></div></div></div>
+
+<section class="library-panel" id="creaturePanel">
+ <section class="card">
+  <div class="cardhead"><b>✦ KREATUREN-KOMPENDIUM</b><button class="btn primary" id="addCreature">＋ Eigene Kreatur</button></div>
+  <div class="library-toolbar"><input id="creatureSearch" placeholder="Kreatur suchen …"><select id="creatureType"><option value="">Alle Arten</option><option>Tier</option><option>Bestie</option><option>Drache</option><option>Untoter</option><option>Unhold</option><option>Humanoid</option><option>Monstrosität</option><option>Elementar</option><option>Feenwesen</option><option>Pflanze</option><option>Schlick</option><option>Himmelswesen</option><option>Riese</option><option>Konstrukt</option></select><select id="creatureCr"><option value="">Alle Herausforderungsgrade</option><option value="0">HG 0</option><option value="0.125">HG 1/8</option><option value="0.25">HG 1/4</option><option value="0.5">HG 1/2</option><option value="1">HG 1+</option><option value="2">HG 2+</option><option value="5">HG 5+</option><option value="10">HG 10+</option></select></div>
+  <div class="drop-hint">Ziehe eine Kreatur direkt auf die Karte, um sie als Gegner-Token hinzuzufügen.</div>
+  <div class="creature-grid" id="creatureGrid"></div>
+ </section>
+</section>
+<section class="library-panel" id="encounterPanel">
+ <section class="card"><div class="cardhead"><b>⚔ GRUPPE & SPIELFIGUREN</b><span class="muted">Ziehe Helden auf die Karte</span></div><div class="panelbody"><div class="party-strip" id="partyStrip"></div><div class="drop-hint">Charaktere werden hier automatisch aus deiner Heldenverwaltung übernommen. Ziehe sie auf die Karte, um sie als Spieler-Token anzulegen.</div><button class="btn primary" id="encounterNewHero">＋ Neuen Helden erstellen</button></div></section>
+</section>
 </main></div>
 
 <div class="dice-launch"><span class="dice-icon">✧</span><button id="openDice">Würfel öffnen</button><button id="quickD20">W20 werfen</button></div>
@@ -451,6 +481,48 @@ $('deleteCharacter').onclick=()=>{const c=activeCharacter();if(!c)return;if(!con
 $('rollStats').onclick=()=>{const c=activeCharacter();if(c)rollCharacterStats(c);else $('characterToolResult').textContent='Bitte zuerst einen Charakter anlegen.'};
 function characterCheck(kind){const c=activeCharacter();if(!c){$('characterToolResult').textContent='Bitte zuerst einen Charakter auswählen.';return}const key=prompt(kind+' — welches Attribut? STR, DEX, CON, INT, WIS oder CHA','DEX')?.toUpperCase();if(!abilityNames.some(a=>a[0]===key))return;const die=1+Math.floor(Math.random()*20),bonus=mod(c.stats[key])+(kind==='Initiative'?0:Number(c.proficiency||2)),total=die+bonus;$('characterToolResult').textContent=kind+': W20 ('+die+') '+modText(bonus)+' = '+total+' · '+key;log((c.name||'Charakter')+' — '+kind+': '+die+' '+modText(bonus)+' = '+total)}
 $('quickAbility').onclick=()=>characterCheck('Attributsprobe');$('quickSkill').onclick=()=>characterCheck('Fertigkeitsprobe');$('quickSave').onclick=()=>characterCheck('Rettungswurf');$('quickInitiative').onclick=()=>characterCheck('Initiative');
+
+
+/* Linked party + creature compendium with real HTML drag-and-drop */
+const creatureSeed=[
+['Wolf','Bestie','🐺',13,'1/4'],['Riesenspinne','Bestie','🕷️',26,'1'],['Bär','Bestie','🐻',34,'1'],['Rieseneber','Bestie','🐗',42,'2'],['Riesenadler','Bestie','🦅',26,'1'],['Riesenkrokodil','Bestie','🐊',85,'5'],['Riesenschlange','Bestie','🐍',60,'2'],['Riesenratte','Bestie','🐀',7,'1/8'],['Riesenfledermaus','Bestie','🦇',22,'1/4'],['Säbelzahntiger','Bestie','🐅',52,'2'],['Riesenskorpion','Bestie','🦂',52,'3'],['Tyrannosaurus Rex','Bestie','🦖',136,'8'],
+['Goblin','Humanoid','👺',7,'1/4'],['Ork','Humanoid','🪓',15,'1/2'],['Kobold','Humanoid','🐉',5,'1/8'],['Bandit','Humanoid','🗡️',11,'1/8'],['Kultist','Humanoid','💀',9,'1/8'],['Oger','Riese','👹',59,'2'],['Troll','Riese','🧌',84,'5'],['Riese, Hügel','Riese','🗿',105,'5'],
+['Skelett','Untoter','💀',13,'1/4'],['Zombie','Untoter','🧟',22,'1/4'],['Ghoul','Untoter','🧟‍♂️',22,'1'],['Wight','Untoter','☠️',45,'3'],['Vampir','Untoter','🧛',144,'13'],['Geist','Untoter','👻',45,'4'],['Lich','Untoter','🧙',135,'21'],
+['Junger roter Drache','Drache','🐲',178,'10'],['Junger grüner Drache','Drache','🐉',136,'8'],['Drachenwyrmling','Drache','🐲',32,'2'],
+['Feuer-Elementar','Elementar','🔥',102,'5'],['Luft-Elementar','Elementar','🌪️',90,'5'],['Wasser-Elementar','Elementar','🌊',114,'5'],['Erd-Elementar','Elementar','🪨',126,'5'],
+['Gelatinöser Würfel','Schlick','🟩',84,'2'],['Rostmonster','Monstrosität','🪲',27,'1/2'],['Basilisk','Monstrosität','🦎',52,'3'],['Mantikor','Monstrosität','🦁',68,'3'],['Minotaurus','Monstrosität','🐂',76,'3'],['Mimik','Monstrosität','📦',58,'2'],
+['Baumhirte','Pflanze','🌳',138,'9'],['Dryade','Feenwesen','🧚',22,'1'],['Einhorn','Himmelswesen','🦄',67,'5'],['Pegasus','Himmelswesen','🐎',59,'2'],['Höllenhund','Unhold','🐕‍🦺',45,'3'],['Dretch','Unhold','👹',18,'1/4'],['Imp','Unhold','😈',10,'1'],['Golem, Lehm','Konstrukt','🗿',133,'9'],['Golem, Eisen','Konstrukt','🤖',210,'16'],['Eule','Tier','🦉',1,'0'],['Pferd','Tier','🐎',13,'1/8'],['Rabe','Tier','🐦‍⬛',1,'0'],['Katze','Tier','🐈',2,'0']
+].map((x,i)=>({id:'srd-'+i,name:x[0],type:x[1],emoji:x[2],hp:x[3],cr:x[4],source:'Kompendium'}));
+let creatures=(()=>{try{return [...creatureSeed,...JSON.parse(localStorage.getItem('dungeonbound-custom-creatures')||'[]')]}catch(e){return creatureSeed}})();
+const crValue=v=>v==='1/8'?.125:v==='1/4'?.25:v==='1/2'?.5:Number(v)||0;
+function renderCreatures(){
+ const q=($('creatureSearch')?.value||'').toLowerCase(),type=$('creatureType')?.value||'',cr=$('creatureCr')?.value||'';
+ const filtered=creatures.filter(c=>(!q||(c.name+' '+c.type).toLowerCase().includes(q))&&(!type||c.type===type)&&(!cr||(cr==='0'?crValue(c.cr)===0:cr==='0.125'?crValue(c.cr)<=.125:cr==='0.25'?crValue(c.cr)<=.25:cr==='0.5'?crValue(c.cr)<=.5:cr==='1'?crValue(c.cr)>=1:crValue(c.cr)>=Number(cr))));
+ $('creatureGrid').innerHTML=filtered.map(c=>'<article class="creature-card" draggable="true" data-creature="'+escChar(c.id)+'"><div class="creature-top"><div class="creature-art">'+escChar(c.emoji)+'</div><div><b>'+escChar(c.name)+'</b><small>'+escChar(c.type)+'</small></div></div><div class="creature-meta"><span>HG '+escChar(c.cr)+'</span><span>'+Number(c.hp)+' TP</span><span>'+escChar(c.source||'Eigen')+'</span></div></article>').join('')||'<div class="library-empty">Keine passenden Kreaturen gefunden.</div>';
+ $('creatureGrid').querySelectorAll('[data-creature]').forEach(el=>el.addEventListener('dragstart',e=>{const c=creatures.find(x=>x.id===el.dataset.creature);e.dataTransfer.setData('application/x-dungeonbound',JSON.stringify({kind:'creature',data:c}));e.dataTransfer.effectAllowed='copy'}));
+}
+['creatureSearch','creatureType','creatureCr'].forEach(id=>$(id).addEventListener('input',renderCreatures));
+$('addCreature').onclick=()=>showModal('Eigene Kreatur hinzufügen','<label class="sheet-field">Name<input id="customCreatureName" placeholder="Name der Kreatur"></label><label class="sheet-field">Art<select id="customCreatureType">'+['Tier','Bestie','Drache','Untoter','Unhold','Humanoid','Monstrosität','Elementar','Feenwesen','Pflanze','Schlick','Himmelswesen','Riese','Konstrukt'].map(x=>'<option>'+x+'</option>').join('')+'</select></label><label class="sheet-field">Symbol<input id="customCreatureEmoji" value="👾"></label><label class="sheet-field">Trefferpunkte<input id="customCreatureHp" type="number" value="10" min="1"></label><label class="sheet-field">HG<input id="customCreatureCr" value="1"></label>');
+const oldModalOk=$('modalOk').onclick;
+$('modalOk').addEventListener('click',()=>{const name=$('customCreatureName');if(!name)return;const c={id:'custom-'+Date.now(),name:name.value.trim(),type:$('customCreatureType').value,emoji:$('customCreatureEmoji').value||'👾',hp:Number($('customCreatureHp').value)||10,cr:$('customCreatureCr').value||'0',source:'Eigene Kreatur'};if(!c.name){alert('Bitte einen Namen eingeben.');return}$('modal').classList.add('hidden');creatures.push(c);localStorage.setItem('dungeonbound-custom-creatures',JSON.stringify(creatures.filter(x=>x.source==='Eigene Kreatur')));renderCreatures();log('Kreatur hinzugefügt: '+c.name)});
+function renderParty(){
+ const cards=characters.map(c=>'<article class="party-card" draggable="true" data-hero="'+escChar(c.id)+'"><span class="character-avatar">⚔</span><span><b>'+escChar(c.name||'Unbenannter Held')+'</b><small>'+escChar(c.race||'Volk offen')+' · '+escChar(c.className||'Klasse offen')+' · '+Number(c.hp||0)+' HP</small></span></article>').join('');
+ $('partyStrip').innerHTML=cards||'<div class="library-empty">Noch keine Helden angelegt. Erstelle zuerst einen Charakter.</div>';
+ $('partyStrip').querySelectorAll('[data-hero]').forEach(el=>el.addEventListener('dragstart',e=>{const c=characters.find(x=>x.id===el.dataset.hero);e.dataTransfer.setData('application/x-dungeonbound',JSON.stringify({kind:'hero',data:c}));e.dataTransfer.effectAllowed='copy'}));
+}
+function syncInitiative(){
+ const rows=characters.map(c=>'<div class="turn" data-name="'+escChar(c.name||'Held')+'"><div class="turnleft"><div class="avatar">⚔</div><div><b>'+escChar(c.name||'Unbenannter Held')+'</b><div class="muted">'+escChar(c.className||'Held')+'</div></div></div><span class="pill">'+Number(c.hp||0)+' HP</span></div>').join('');
+ if(rows)$('turns').innerHTML=rows;
+}
+$('map').addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('application/x-dungeonbound')){e.preventDefault();$('map').classList.add('drop-ready');e.dataTransfer.dropEffect='copy'}});
+$('map').addEventListener('dragleave',e=>{if(!$('map').contains(e.relatedTarget))$('map').classList.remove('drop-ready')});
+$('map').addEventListener('drop',e=>{const raw=e.dataTransfer.getData('application/x-dungeonbound');if(!raw)return;e.preventDefault();$('map').classList.remove('drop-ready');try{const p=JSON.parse(raw),r=$('map').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;if(p.kind==='creature'){const c=p.data;addItem('token',c.emoji,c.name,x,y).classList.add('enemy');log(c.name+' auf der Karte platziert ('+c.hp+' HP)')}else if(p.kind==='hero'){const c=p.data;addItem('token','⚔',c.name,x,y);log('Held '+c.name+' auf der Karte platziert')}}catch(err){console.error(err)}});
+const oldRenderCharacterUI=renderCharacterUI;
+renderCharacterUI=function(){oldRenderCharacterUI();renderParty();syncInitiative()};
+const oldRenderCharacterListOnly=renderCharacterListOnly;
+renderCharacterListOnly=function(){oldRenderCharacterListOnly();renderParty();syncInitiative()};
+$('encounterNewHero').onclick=()=>{$('newCharacter').click();document.querySelector('[data-view="characters"]').click()};
+renderCreatures();renderParty();syncInitiative();
 
 load();if(!map.querySelector('.mapitem'))preset('dungeon');else drawTerrain();updateCamera();window.addEventListener('resize',updateCamera);
 
